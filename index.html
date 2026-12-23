@@ -168,4 +168,706 @@
     function CuteBotBadge({ size = 56 }) {
       return (
         <svg width={size} height={size} viewBox="0 0 64 64" className="float-slow shrink-0" aria-hidden="true">
-          <line x1="32" y1="5" x2="32" y2="14" stroke="#6366f1" strokeWidth="3
+          <line x1="32" y1="5" x2="32" y2="14" stroke="#6366f1" strokeWidth="3.5" strokeLinecap="round" />
+          <circle cx="32" cy="5" r="4.5" fill="#fb7185" />
+          <rect x="6" y="25" width="7" height="16" rx="3.5" fill="#38bdf8" />
+          <rect x="51" y="25" width="7" height="16" rx="3.5" fill="#38bdf8" />
+          <rect x="13" y="14" width="38" height="36" rx="14" fill="#ffffff" stroke="#818cf8" strokeWidth="3" />
+          <rect x="18" y="21" width="28" height="20" rx="9" fill="#eef2ff" />
+          <circle cx="25.5" cy="31" r="4" fill="#1e293b" />
+          <circle cx="24.2" cy="29.5" r="1.4" fill="#ffffff" />
+          <circle cx="38.5" cy="31" r="4" fill="#1e293b" />
+          <circle cx="37.2" cy="29.5" r="1.4" fill="#ffffff" />
+          <circle cx="21" cy="36" r="2.6" fill="#fda4af" opacity="0.85" />
+          <circle cx="43" cy="36" r="2.6" fill="#fda4af" opacity="0.85" />
+          <path d="M29 36 Q32 39.5 35 36" fill="none" stroke="#f43f5e" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M24 55 L32 60 L40 55 Z" fill="#fbbf24" />
+        </svg>
+      );
+    }
+
+    function speakText(text, lang = "en-US") {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang;
+      utter.rate = lang === "en-US" ? 0.9 : 1.0;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function playNote(ctx, freq, start, duration, type = "triangle", volume = 0.16) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + duration + 0.03);
+    }
+
+    function playCheerSound(type) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        if (type === "ok") {
+          // 明亮激勵三連音 + 閃亮尾音
+          playNote(ctx, 523.25, now, 0.12, "triangle", 0.18);
+          playNote(ctx, 659.25, now + 0.1, 0.12, "triangle", 0.18);
+          playNote(ctx, 783.99, now + 0.2, 0.14, "triangle", 0.2);
+          playNote(ctx, 1046.5, now + 0.31, 0.34, "sine", 0.22);
+        } else {
+          // 柔和但不刺耳的鼓勵雙音
+          playNote(ctx, 392.0, now, 0.16, "sine", 0.14);
+          playNote(ctx, 329.63, now + 0.16, 0.26, "sine", 0.14);
+        }
+        setTimeout(() => ctx.close().catch(() => {}), 900);
+      } catch (_) {}
+    }
+
+    function playHeroFanfare() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        // 英雄登場配樂：銅管號角 -> 上行能量和弦 -> 勝利落地
+        const notes = [
+          { f: 392.0, t: 0.0, d: 0.14, v: 0.16 },
+          { f: 523.25, t: 0.13, d: 0.14, v: 0.17 },
+          { f: 659.25, t: 0.26, d: 0.14, v: 0.18 },
+          { f: 783.99, t: 0.40, d: 0.28, v: 0.21 },
+          { f: 659.25, t: 0.68, d: 0.13, v: 0.17 },
+          { f: 783.99, t: 0.81, d: 0.13, v: 0.18 },
+          { f: 1046.5, t: 0.95, d: 0.55, v: 0.24 }
+        ];
+        notes.forEach((n) => {
+          playNote(ctx, n.f, now + n.t, n.d, "sawtooth", n.v * 0.55);
+          playNote(ctx, n.f, now + n.t, n.d, "triangle", n.v);
+        });
+        setTimeout(() => ctx.close().catch(() => {}), 1900);
+      } catch (_) {}
+    }
+
+    function MechaAvatar({ index, size = 84 }) {
+      const cols = 6;
+      const safeIdx = ((index - 1) % TOTAL_MECHAS + TOTAL_MECHAS) % TOTAL_MECHAS;
+      const col = safeIdx % cols;
+      const row = Math.floor(safeIdx / cols);
+      const posX = (col / (cols - 1)) * 100;
+      const posY = (row / 3) * 100;
+
+      return (
+        <div
+          className="mecha-sprite rounded-2xl border-2 border-pink-200 bg-white shadow-sm shrink-0"
+          style={{
+            width: `${size}px`,
+            height: `${size}px`,
+            backgroundPosition: `${posX}% ${posY}%`
+          }}
+          aria-label={`機甲戰士 ${index} 號`}
+        />
+      );
+    }
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return { students: {} };
+    }
+
+    function saveStore(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function App() {
+      const [store, setStore] = useState(loadStore);
+      const [seatId, setSeatId] = useState("1號");
+      const [loggedIn, setLoggedIn] = useState(false);
+      const [tab, setTab] = useState("quiz"); // quiz | revive | album | teacher
+      const [selectedCategory, setSelectedCategory] = useState("全部");
+      const [question, setQuestion] = useState(null);
+      const [reviveQuestion, setReviveQuestion] = useState(null);
+      const [feedback, setFeedback] = useState(null);
+      const [reviveFeedback, setReviveFeedback] = useState(null);
+      const [pulledMecha, setPulledMecha] = useState(null);
+      const [pinInput, setPinInput] = useState("");
+      const [teacherUnlocked, setTeacherUnlocked] = useState(false);
+      const timerRef = useRef(null);
+
+      useEffect(() => {
+        saveStore(store);
+      }, [store]);
+
+      useEffect(() => () => clearTimeout(timerRef.current), []);
+
+      const pool = useMemo(() => {
+        if (selectedCategory === "全部") return WORDS;
+        const filtered = WORDS.filter((w) => w.category === selectedCategory);
+        return filtered.length ? filtered : WORDS;
+      }, [selectedCategory]);
+
+      const currentStudent = store.students[seatId] || {
+        points: 0,
+        correctCount: 0,
+        wrongWords: {},
+        mechas: []
+      };
+
+      const wrongEntries = useMemo(
+        () =>
+          Object.entries(currentStudent.wrongWords || {})
+            .filter(([, cnt]) => cnt > 0)
+            .sort((a, b) => b[1] - a[1]),
+        [currentStudent.wrongWords]
+      );
+
+      const pointProgress = Math.min(100, (currentStudent.points % 10) * 10);
+
+      const buildQuestionFromPool = (targetPool, targetWord = null) => {
+        const target =
+          targetWord || targetPool[Math.floor(Math.random() * targetPool.length)];
+        const sameCatDistractors = WORDS.filter(
+          (w) => w.id !== target.id && w.category === target.category
+        );
+        const otherDistractors = WORDS.filter(
+          (w) => w.id !== target.id && w.category !== target.category
+        );
+        const distractors = [
+          ...sameCatDistractors.sort(() => Math.random() - 0.5),
+          ...otherDistractors.sort(() => Math.random() - 0.5)
+        ].slice(0, 3);
+        const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+        return { target, options };
+      };
+
+      const makeQuestion = (targetPool = pool) => {
+        setQuestion(buildQuestionFromPool(targetPool));
+        setFeedback(null);
+      };
+
+      const makeReviveQuestion = (specificEn = null) => {
+        const candidates = wrongEntries
+          .map(([en]) => WORDS.find((w) => w.en === en))
+          .filter(Boolean);
+        if (!candidates.length) {
+          setReviveQuestion(null);
+          return;
+        }
+        const chosen =
+          (specificEn && WORDS.find((w) => w.en === specificEn)) ||
+          candidates[Math.floor(Math.random() * candidates.length)];
+        setReviveQuestion(buildQuestionFromPool(candidates, chosen));
+        setReviveFeedback(null);
+      };
+
+      useEffect(() => {
+        if (loggedIn && tab === "quiz") makeQuestion(pool);
+        if (loggedIn && tab === "revive") makeReviveQuestion();
+      }, [selectedCategory, loggedIn, tab]);
+
+      const updateStudent = (updater) => {
+        setStore((prev) => {
+          const prevStudent = prev.students[seatId] || {
+            points: 0,
+            correctCount: 0,
+            wrongWords: {},
+            mechas: []
+          };
+          return {
+            ...prev,
+            students: {
+              ...prev.students,
+              [seatId]: updater(prevStudent)
+            }
+          };
+        });
+      };
+
+      const handleAnswer = (opt, isReviveMode = false) => {
+        const activeQ = isReviveMode ? reviveQuestion : question;
+        const activeFb = isReviveMode ? reviveFeedback : feedback;
+        if (!activeQ || activeFb) return;
+
+        const isCorrect = opt.id === activeQ.target.id;
+        if (isCorrect) {
+          playCheerSound("ok");
+          const msg = isReviveMode
+            ? `🎉 小怪獸復活成功！${activeQ.target.en} 已畢業（+1 點）`
+            : `🌟 超厲害！${activeQ.target.en} = ${activeQ.target.zh}（+1 點）`;
+          if (isReviveMode) setReviveFeedback({ ok: true, text: msg });
+          else setFeedback({ ok: true, text: msg });
+
+          updateStudent((s) => {
+            const nextWrong = { ...(s.wrongWords || {}) };
+            if (isReviveMode) delete nextWrong[activeQ.target.en];
+            return {
+              ...s,
+              points: s.points + 1,
+              correctCount: s.correctCount + 1,
+              wrongWords: nextWrong
+            };
+          });
+        } else {
+          playCheerSound("no");
+          const msg = `💗 再試一次！正確是 ${activeQ.target.en}（${activeQ.target.zh}），已收進小怪獸復活站`;
+          if (isReviveMode) setReviveFeedback({ ok: false, text: msg });
+          else setFeedback({ ok: false, text: msg });
+
+          updateStudent((s) => ({
+            ...s,
+            wrongWords: {
+              ...(s.wrongWords || {}),
+              [activeQ.target.en]: (s.wrongWords?.[activeQ.target.en] || 0) + 1
+            }
+          }));
+        }
+
+        clearTimeout(timerRef.current);
+        timerRef.current = setTimeout(() => {
+          if (isReviveMode) makeReviveQuestion();
+          else makeQuestion(pool);
+        }, 1350);
+      };
+
+      const handleGacha = () => {
+        if (currentStudent.points < 10) return;
+        const cardNo = Math.floor(Math.random() * TOTAL_MECHAS) + 1;
+        setPulledMecha(cardNo);
+        playHeroFanfare();
+        updateStudent((s) => ({
+          ...s,
+          points: s.points - 10,
+          mechas: s.mechas.includes(cardNo) ? s.mechas : [...s.mechas, cardNo]
+        }));
+      };
+
+      const exportCsv = () => {
+        const rows = [["座號", "目前點數", "累計答對", "已收集機甲數", "復活站待挑戰"]];
+        Object.entries(store.students).forEach(([id, s]) => {
+          const wrongs = Object.entries(s.wrongWords || {})
+            .filter(([, cnt]) => cnt > 0)
+            .map(([word, cnt]) => `${word}(${cnt})`)
+            .join(" / ");
+          rows.push([id, s.points, s.correctCount, (s.mechas || []).length, wrongs]);
+        });
+        const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${v}"`).join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "yle_starters_report.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+
+      if (!loggedIn) {
+        return (
+          <div className="max-w-md mx-auto pt-14 px-4">
+            <div className="bg-white/95 cute-card rounded-[2rem] p-8 border-2 border-pink-100 text-center space-y-5 pop-in">
+              <div className="flex justify-center">
+                <CuteBotBadge size={74} />
+              </div>
+              <div className="space-y-1">
+                <span className="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+                  🤖 迷你機甲學院・共 {WORDS.length} 詞零重複
+                </span>
+                <h1 className="text-3xl font-black text-slate-800">機甲單字扭蛋</h1>
+                <p className="text-slate-500 text-sm">YLE Starters ・ 直式注音 ・ 滿 10 點英雄登場抽卡</p>
+              </div>
+              <div className="text-left space-y-2">
+                <label className="text-sm font-bold text-slate-700">輸入座號或小名</label>
+                <input
+                  value={seatId}
+                  onChange={(e) => setSeatId(e.target.value.trim())}
+                  placeholder="例如：1號、小恐龍"
+                  className="w-full px-4 py-3 rounded-2xl border-2 border-sky-200 bg-sky-50/40 text-lg focus:outline-none focus:border-pink-400"
+                />
+              </div>
+              <button
+                onClick={() => seatId && setLoggedIn(true)}
+                className="cute-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-400 via-rose-400 to-amber-400 text-white font-extrabold text-lg"
+              >
+                🚀 出發挑戰！
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="max-w-4xl mx-auto p-4 md:p-6 space-y-5">
+          {/* 頂部狀態列 */}
+          <header className="bg-white/95 cute-card rounded-[1.75rem] border-2 border-sky-100 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <CuteBotBadge size={48} />
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="px-3 py-0.5 rounded-full bg-pink-100 text-pink-700 font-extrabold text-sm">
+                    💖 {seatId}
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 font-bold text-xs">
+                    ⭐ {currentStudent.points} 點
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700 font-bold text-xs">
+                    🛡️ 圖鑑 {currentStudent.mechas.length}/{TOTAL_MECHAS}
+                  </span>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={handleGacha}
+                  disabled={currentStudent.points < 10}
+                  className={`cute-btn px-4 py-2 rounded-2xl font-extrabold text-sm ${
+                    currentStudent.points >= 10
+                      ? "bg-gradient-to-r from-amber-400 to-pink-400 text-white"
+                      : "bg-slate-100 text-slate-400 cursor-not-allowed shadow-none"
+                  }`}
+                >
+                  🎰 扭蛋抽卡
+                </button>
+                <button
+                  onClick={() => setTab("quiz")}
+                  className={`cute-btn px-3.5 py-2 rounded-2xl text-sm font-bold ${
+                    tab === "quiz" ? "bg-sky-400 text-white" : "bg-sky-50 text-sky-700 hover:bg-sky-100"
+                  }`}
+                >
+                  📝 測驗
+                </button>
+                <button
+                  onClick={() => setTab("revive")}
+                  className={`cute-btn px-3.5 py-2 rounded-2xl text-sm font-bold ${
+                    tab === "revive"
+                      ? "bg-rose-400 text-white"
+                      : "bg-rose-50 text-rose-700 hover:bg-rose-100"
+                  }`}
+                >
+                  👾 復活站 ({wrongEntries.length})
+                </button>
+                <button
+                  onClick={() => setTab("album")}
+                  className={`cute-btn px-3.5 py-2 rounded-2xl text-sm font-bold ${
+                    tab === "album"
+                      ? "bg-violet-400 text-white"
+                      : "bg-violet-50 text-violet-700 hover:bg-violet-100"
+                  }`}
+                >
+                  🤖 圖鑑
+                </button>
+                <button
+                  onClick={() => setTab("teacher")}
+                  className={`cute-btn px-3.5 py-2 rounded-2xl text-sm font-bold ${
+                    tab === "teacher"
+                      ? "bg-slate-700 text-white"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  }`}
+                >
+                  👩‍🏫 後台
+                </button>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 text-xs font-bold text-slate-500">
+              <span className="shrink-0">扭蛋能量</span>
+              <div className="flex-1 h-3 rounded-full bg-amber-100 overflow-hidden border border-amber-200">
+                <div
+                  className="h-full bg-gradient-to-r from-amber-300 via-pink-400 to-rose-400 transition-all duration-300"
+                  style={{ width: `${currentStudent.points >= 10 ? 100 : pointProgress}%` }}
+                />
+              </div>
+              <span className="shrink-0 text-amber-700">
+                {currentStudent.points >= 10 ? "可抽卡！" : `${currentStudent.points % 10}/10`}
+              </span>
+            </div>
+          </header>
+
+          {/* 抽卡彈窗 */}
+          {pulledMecha && (
+            <div className="pop-in bg-gradient-to-r from-amber-50 via-pink-50 to-sky-50 border-2 border-pink-300 rounded-[1.75rem] p-5 flex items-center justify-between gap-4 cute-card">
+              <div className="flex items-center gap-4">
+                <MechaAvatar index={pulledMecha} size={92} />
+                <div>
+                  <div className="text-xs font-extrabold text-pink-500">🎺 英雄登場！新夥伴報到</div>
+                  <div className="text-2xl font-black text-slate-800">NO.{pulledMecha} 號小機甲</div>
+                  <button
+                    onClick={playHeroFanfare}
+                    className="mt-1 text-xs font-bold text-amber-700 underline"
+                  >
+                    再聽一次登場配樂
+                  </button>
+                </div>
+              </div>
+              <button
+                onClick={() => setPulledMecha(null)}
+                className="cute-btn px-4 py-2.5 rounded-2xl bg-pink-400 text-white font-bold"
+              >
+                收進圖鑑 💕
+              </button>
+            </div>
+          )}
+
+          {tab === "quiz" && (
+            <section className="space-y-4">
+              <div className="bg-white/95 cute-card rounded-[1.5rem] p-3 border-2 border-amber-100 flex flex-wrap gap-2">
+                {CATEGORIES.map((cat) => {
+                  const active = selectedCategory === cat.name;
+                  return (
+                    <button
+                      key={cat.name}
+                      onClick={() => setSelectedCategory(cat.name)}
+                      className={`cute-btn px-3.5 py-2 rounded-2xl text-sm font-extrabold border transition ${
+                        active
+                          ? cat.activeClass
+                          : "bg-white text-slate-600 border-slate-200 hover:bg-amber-50"
+                      }`}
+                    >
+                      {cat.icon} {cat.name}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {question && (
+                <div className="bg-white/95 cute-card rounded-[2rem] border-2 border-pink-100 p-6 md:p-8 space-y-6">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-800 font-extrabold">
+                      🏷️ {question.target.category}
+                    </span>
+                    <button
+                      onClick={() => speakText(question.target.en, "en-US")}
+                      className="cute-btn px-4 py-2 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-700 font-extrabold text-sm"
+                    >
+                      🔊 聽聽看
+                    </button>
+                  </div>
+
+                  <div className="text-center py-5 rounded-[1.5rem] bg-gradient-to-b from-sky-50/80 to-pink-50/60 border border-dashed border-sky-200">
+                    <div className="text-5xl md:text-6xl font-black tracking-wide text-slate-800">
+                      {question.target.en}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+                    {question.options.map((opt) => (
+                      <button
+                        key={opt.id}
+                        onClick={() => handleAnswer(opt, false)}
+                        className="cute-btn bg-white hover:bg-pink-50/70 border-2 border-sky-100 hover:border-pink-300 rounded-3xl p-4 flex items-center justify-center gap-3"
+                      >
+                        <div className="text-2xl font-black text-slate-800">{opt.zh}</div>
+                        <div className="zhuyin-vertical text-sm font-bold text-slate-500 border-l-2 border-dotted border-pink-200 pl-2">
+                          {opt.zhuyin}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+
+                  {feedback && (
+                    <div
+                      className={`pop-in text-center py-3.5 px-4 rounded-2xl font-extrabold text-base ${
+                        feedback.ok
+                          ? "bg-emerald-100 text-emerald-800 border-2 border-emerald-200"
+                          : "bg-rose-100 text-rose-800 border-2 border-rose-200"
+                      }`}
+                    >
+                      {feedback.text}
+                    </div>
+                  )}
+                </div>
+              )}
+            </section>
+          )}
+
+          {tab === "revive" && (
+            <section className="bg-white/95 cute-card rounded-[2rem] border-2 border-rose-100 p-6 md:p-8 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-xl font-black text-slate-800">👾 小怪獸復活站</h2>
+                  <p className="text-sm text-slate-500">
+                    答對一次就能讓錯題小怪獸畢業，還能拿 +1 點！
+                  </p>
+                </div>
+                <span className="px-3 py-1 rounded-full bg-rose-100 text-rose-700 font-extrabold text-sm">
+                  待復活：{wrongEntries.length} 隻
+                </span>
+              </div>
+
+              {!wrongEntries.length ? (
+                <div className="text-center py-10 rounded-3xl bg-emerald-50/80 border-2 border-emerald-100 space-y-2">
+                  <div className="text-4xl">🌈</div>
+                  <div className="text-lg font-black text-emerald-800">太棒了！目前沒有錯題小怪獸</div>
+                  <p className="text-sm text-emerald-700">回去「測驗」繼續累積點數抽機甲吧！</p>
+                </div>
+              ) : (
+                <>
+                  <div className="flex flex-wrap gap-2">
+                    {wrongEntries.map(([en, cnt]) => (
+                      <button
+                        key={en}
+                        onClick={() => makeReviveQuestion(en)}
+                        className="cute-btn px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-xs font-extrabold"
+                      >
+                        👾 {en} ×{cnt}
+                      </button>
+                    ))}
+                  </div>
+
+                  {reviveQuestion && (
+                    <div className="space-y-5 pt-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs px-3 py-1 rounded-full bg-rose-100 text-rose-700 font-extrabold">
+                          分類：{reviveQuestion.target.category}
+                        </span>
+                        <button
+                          onClick={() => speakText(reviveQuestion.target.en, "en-US")}
+                          className="cute-btn px-4 py-2 rounded-2xl bg-sky-100 text-sky-700 font-extrabold text-sm"
+                        >
+                          🔊 聽聽看
+                        </button>
+                      </div>
+
+                      <div className="text-center py-4 rounded-3xl bg-rose-50/60 border border-dashed border-rose-200">
+                        <div className="text-5xl font-black text-slate-800">
+                          {reviveQuestion.target.en}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+                        {reviveQuestion.options.map((opt) => (
+                          <button
+                            key={opt.id}
+                            onClick={() => handleAnswer(opt, true)}
+                            className="cute-btn bg-white hover:bg-rose-50 border-2 border-rose-100 hover:border-rose-300 rounded-3xl p-4 flex items-center justify-center gap-3"
+                          >
+                            <div className="text-2xl font-black text-slate-800">{opt.zh}</div>
+                            <div className="zhuyin-vertical text-sm font-bold text-slate-500 border-l-2 border-dotted border-rose-200 pl-2">
+                              {opt.zhuyin}
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+
+                      {reviveFeedback && (
+                        <div
+                          className={`pop-in text-center py-3.5 px-4 rounded-2xl font-extrabold text-base ${
+                            reviveFeedback.ok
+                              ? "bg-emerald-100 text-emerald-800 border-2 border-emerald-200"
+                              : "bg-rose-100 text-rose-800 border-2 border-rose-200"
+                          }`}
+                        >
+                          {reviveFeedback.text}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
+            </section>
+          )}
+
+          {tab === "album" && (
+            <section className="bg-white/95 cute-card rounded-[2rem] p-6 border-2 border-violet-100 space-y-4">
+              <h2 className="text-lg font-black text-slate-800">
+                🤖 機甲戰士圖鑑（{currentStudent.mechas.length} / {TOTAL_MECHAS}）
+              </h2>
+              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4">
+                {Array.from({ length: TOTAL_MECHAS }, (_, i) => i + 1).map((no) => {
+                  const unlocked = currentStudent.mechas.includes(no);
+                  return (
+                    <div
+                      key={no}
+                      className={`rounded-3xl p-2.5 border-2 flex flex-col items-center gap-1.5 ${
+                        unlocked
+                          ? "border-pink-200 bg-gradient-to-b from-pink-50/70 to-sky-50/60"
+                          : "border-slate-200 bg-slate-100 opacity-50"
+                      }`}
+                    >
+                      <MechaAvatar index={no} size={76} />
+                      <span className="text-xs font-extrabold text-slate-700">
+                        {unlocked ? `⭐ NO.${no}` : "🔒 未解鎖"}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {tab === "teacher" && (
+            <section className="bg-white/95 cute-card rounded-[2rem] p-6 border-2 border-slate-200 space-y-4">
+              {!teacherUnlocked ? (
+                <div className="max-w-xs space-y-3">
+                  <h2 className="text-lg font-black text-slate-800">🔐 老師後台驗證</h2>
+                  <input
+                    type="password"
+                    value={pinInput}
+                    onChange={(e) => setPinInput(e.target.value)}
+                    placeholder="輸入密碼"
+                    className="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200"
+                  />
+                  <button
+                    onClick={() => {
+                      if (pinInput === TEACHER_PIN) setTeacherUnlocked(true);
+                    }}
+                    className="cute-btn px-4 py-2.5 rounded-2xl bg-slate-800 text-white font-bold"
+                  >
+                    解鎖後台
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-lg font-black text-slate-800">📊 本機學生紀錄</h2>
+                    <button
+                      onClick={exportCsv}
+                      className="cute-btn px-4 py-2 rounded-2xl bg-emerald-500 text-white font-bold text-sm"
+                    >
+                      匯出 CSV
+                    </button>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm text-left border-collapse">
+                      <thead>
+                        <tr className="border-b text-slate-500">
+                          <th className="py-2 pr-4">座號</th>
+                          <th className="py-2 pr-4">點數</th>
+                          <th className="py-2 pr-4">累計答對</th>
+                          <th className="py-2 pr-4">機甲數</th>
+                          <th className="py-2">復活站待挑戰</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {Object.entries(store.students).map(([id, s]) => (
+                          <tr key={id} className="border-b">
+                            <td className="py-2 pr-4 font-bold">{id}</td>
+                            <td className="py-2 pr-4">{s.points}</td>
+                            <td className="py-2 pr-4">{s.correctCount}</td>
+                            <td className="py-2 pr-4">{(s.mechas || []).length}</td>
+                            <td className="py-2 text-slate-600">
+                              {Object.entries(s.wrongWords || {})
+                                .filter(([, c]) => c > 0)
+                                .map(([w, c]) => `${w}(${c})`)
+                                .join("、") || "無"}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

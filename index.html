@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>機甲單字扭蛋：YLE Starters</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 React 18 與 Babel -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Nunito:wght@600;700;800&display=swap');
+    :root {
+      --paper: #F5F3F8; --card: #FFFFFF; --ink: #2A2733; --muted: #87829A; --line: #E9E6F0;
+      --accent: #6B57D2; --accent-ink: #5442B5; --accent-soft: #EFECFB;
+      --gold: #C08A1E; --gold-soft: #FBF3E2; --good: #3E8A62; --good-soft: #E7F3EC; --bad: #C4534A; --bad-soft: #FBEBE9;
+      --blue: #3C78C3; --blue-soft: #E7F0FA;
+    }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'Noto Sans TC', system-ui, sans-serif; }
+    .mb-root { background: var(--paper); color: var(--ink); font-family: 'Noto Sans TC', system-ui, sans-serif; }
+    .mb-num { font-family: 'Nunito', 'Noto Sans TC', sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .mb-label { font-size: 12px; color: var(--muted); letter-spacing: .04em; }
+    .mb-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+    .mb-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; font-weight: 700;
+      background: var(--accent); color: #fff; transition: background .15s, transform .1s; cursor: pointer;
+    }
+    .mb-btn:hover:not(:disabled) { background: var(--accent-ink); }
+    .mb-btn:active:not(:disabled) { transform: translateY(1px); }
+    .mb-btn:disabled { background: #ECEAF1; color: #B1ACC0; cursor: not-allowed; }
+    .mb-btn-ghost {
+      display: inline-flex; align-items: center; gap: 6px; border-radius: 12px; padding: 8px 12px; font-size: 14px; font-weight: 500;
+      border: 1px solid var(--line); background: var(--card); color: var(--ink); transition: background .15s; cursor: pointer;
+    }
+    .mb-btn-ghost:hover:not(:disabled) { background: var(--paper); }
+    .mb-btn-ghost:disabled { color: #C2BED0; cursor: not-allowed; }
+    .mb-option { border: 1.5px solid var(--line); background: var(--card); border-radius: 14px; transition: border-color .15s, background .15s, transform .1s; }
+    .mb-option.live:hover { border-color: var(--accent); background: #FBFAFF; }
+    .mb-option.live:active { transform: translateY(1px); }
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+    .mb-fade { animation: mb-fade .25s ease-out; }
+    @keyframes mb-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    @keyframes shake { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-10deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(6deg); } }
+    .anim-shake { animation: shake .4s ease-in-out 2; }
+    @keyframes boxOpen { to { transform: scale(1.5); opacity: 0; } }
+    .anim-open { animation: boxOpen .4s ease-in forwards; }
+    @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.04); opacity: 1; } 100% { transform: scale(1); } }
+    .anim-pop { animation: pop .4s ease-out; }
+    .glow {
+      position: absolute; width: 520px; height: 520px; left: 50%; top: 50%; margin: -260px 0 0 -260px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,236,170,.45) 0%, rgba(255,236,170,0) 60%); pointer-events: none; animation: glow 2.4s ease-in-out infinite;
+    }
+    @keyframes glow { 0%,100% { transform: scale(.92); opacity: .8; } 50% { transform: scale(1.05); opacity: 1; } }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    .anim-float { animation: float 4s ease-in-out infinite; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // --- 1. 遊戲設定與儲存工具（使用瀏覽器 localStorage 自動存檔） ---
+    const STORAGE_KEY = 'mecha_starters_players_v1';
+    const TEACHER_PWD = '1234';
+    const BOX_COST = 10;      // 集滿 10 點抽一次扭蛋
+    const REWARD_POINTS = 1;  // 每答對 1 題獲得 1 點
+
+    const loadAllPlayers = () => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    };
+
+    const saveAllPlayers = (obj) => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+      } catch (e) {
+        console.error('存檔失敗:', e);
+      }
+    };
+
+    const playerKey = (name) => String(name).trim().replace(/[\/.#$\[\]\s]/g, '_').slice(0, 40);
+
+    // --- 2. YLE Starters 單字題庫 ---
+    const QUESTIONS = [
+      // 動物 Animals
+      { en: "cat", zh: "貓", bpmf: [["貓", "ㄇㄠ"]], cat: "動物" },
+      { en: "dog", zh: "狗", bpmf: [["狗", "ㄍㄡˇ"]], cat: "動物" },
+      { en: "bird", zh: "鳥", bpmf: [["鳥", "ㄋㄧㄠˇ"]], cat: "動物" },
+      { en: "fish", zh: "魚", bpmf: [["魚", "ㄩˊ"]], cat: "動物" },
+      { en: "duck", zh: "鴨子", bpmf: [["鴨", "ㄧㄚ"], ["子", "˙ㄗ"]], cat: "動物" },
+      { en: "frog", zh: "青蛙", bpmf: [["青", "ㄑㄧㄥ"], ["蛙", "ㄨㄚ"]], cat: "動物" },
+      { en: "horse", zh: "馬", bpmf: [["馬", "ㄇㄚˇ"]], cat: "動物" },
+      { en: "cow", zh: "乳牛", bpmf: [["乳", "ㄖㄨˇ"], ["牛", "ㄋㄧㄡˊ"]], cat: "動物" },
+      { en: "sheep", zh: "綿羊", bpmf: [["綿", "ㄇㄧㄢˊ"], ["羊", "ㄧㄤˊ"]], cat: "動物" },
+      { en: "pig", zh: "豬", bpmf: [["豬", "ㄓㄨ"]], cat: "動物" },
+      { en: "monkey", zh: "猴子", bpmf: [["猴", "ㄏㄡˊ"], ["子", "˙ㄗ"]], cat: "動物" },
+      { en: "tiger", zh: "老虎", bpmf: [["老", "ㄌㄠˇ"], ["虎", "ㄏㄨˇ"]], cat: "動物" },
+      { en: "elephant", zh: "大象", bpmf: [["大", "ㄉㄚˋ"], ["象", "ㄒㄧㄤˋ"]], cat: "動物" },
+      { en: "giraffe", zh: "長頸鹿", bpmf: [["長", "ㄔㄤˊ"], ["頸", "ㄐㄧㄥˇ"], ["鹿", "ㄌㄨˋ"]], cat: "動物" },
+      { en: "snake", zh: "蛇", bpmf: [["蛇", "ㄕㄜˊ"]], cat: "動物" },
+      { en: "bear", zh: "熊", bpmf: [["熊", "ㄒㄩㄥˊ"]], cat: "動物" },
+      // 顏色 Colours
+      { en: "red", zh: "紅色", bpmf: [["紅", "ㄏㄨㄥˊ"], ["色", "ㄙㄜˋ"]], cat: "顏色" },
+      { en: "blue", zh: "藍色", bpmf: [["藍", "ㄌㄢˊ"], ["色", "ㄙㄜˋ"]], cat: "顏色" },
+      { en: "green", zh: "綠色", bpmf: [["綠", "ㄌㄩˋ"], ["色", "ㄙㄜˋ"]], cat: "顏色" },
+      { en: "yellow", zh: "黃色", bpmf: [["黃", "ㄏㄨㄤˊ"], ["色", "ㄙㄜˋ"]], cat: "顏色" },
+      { en: "orange", zh: "橘色", bpmf: [["橘", "ㄐㄩˊ"], ["色", "ㄙㄜˋ"]], cat: "顏色" },
+      { en: "pink", zh: "粉紅", bpmf: [["粉", "ㄈㄣˇ"], ["紅", "ㄏㄨㄥˊ"]], cat: "顏色" },
+      { en: "purple", zh: "紫色", bpmf: [["紫", "ㄗˇ"], ["色", "ㄙㄜˋ"]], cat: "顏色" },
+      { en: "black", zh: "黑色", bpmf: [["黑", "ㄏㄟ"], ["色", "ㄙㄜˋ"]], cat: "顏色" },
+      { en: "white", zh: "白色", bpmf: [["白", "ㄅㄞˊ"], ["色", "ㄙㄜˋ"]], cat: "顏色" },
+      { en: "brown", zh: "棕色", bpmf: [["棕", "ㄗㄨㄥ"], ["色", "ㄙㄜˋ"]], cat: "顏色" },
+      // 食物 Food & Drink
+      { en: "apple", zh: "蘋果", bpmf: [["蘋", "ㄆㄧㄥˊ"], ["果", "ㄍㄨㄛˇ"]], cat: "食物" },
+      { en: "banana", zh: "香蕉", bpmf: [["香", "ㄒㄧㄤ"], ["蕉", "ㄐㄧㄠ"]], cat: "食物" },
+      { en: "milk", zh: "牛奶", bpmf: [["牛", "ㄋㄧㄡˊ"], ["奶", "ㄋㄞˇ"]], cat: "食物" },
+      { en: "water", zh: "水", bpmf: [["水", "ㄕㄨㄟˇ"]], cat: "食物" },
+      { en: "bread", zh: "麵包", bpmf: [["麵", "ㄇㄧㄢˋ"], ["包", "ㄅㄠ"]], cat: "食物" },
+      { en: "cake", zh: "蛋糕", bpmf: [["蛋", "ㄉㄢˋ"], ["糕", "ㄍㄠ"]], cat: "食物" },
+      { en: "egg", zh: "雞蛋", bpmf: [["雞", "ㄐㄧ"], ["蛋", "ㄉㄢˋ"]], cat: "食物" },
+      { en: "rice", zh: "米飯", bpmf: [["米", "ㄇㄧˇ"], ["飯", "ㄈㄢˋ"]], cat: "食物" },
+      { en: "juice", zh: "果汁", bpmf: [["果", "ㄍㄨㄛˇ"], ["汁", "ㄓ"]], cat: "食物" },
+      { en: "ice cream", zh: "冰淇淋", bpmf: [["冰", "ㄅㄧㄥ"], ["淇", "ㄑㄧˊ"], ["淋", "ㄌㄧㄣˊ"]], cat: "食物" },
+      // 身體部位 Body
+      { en: "eye", zh: "眼睛", bpmf: [["眼", "ㄧㄢˇ"], ["睛", "ㄐㄧㄥ"]], cat: "身體" },
+      { en: "ear", zh: "耳朵", bpmf: [["耳", "ㄦˇ"], ["朵", "ㄉㄨㄛ"]], cat: "身體" },
+      { en: "nose", zh: "鼻子", bpmf: [["鼻", "ㄅㄧˊ"], ["子", "˙ㄗ"]], cat: "身體" },
+      { en: "mouth", zh: "嘴巴", bpmf: [["嘴", "ㄗㄨㄟˇ"], ["巴", "ㄅㄚ"]], cat: "身體" },
+      { en: "hand", zh: "手", bpmf: [["手", "ㄕㄡˇ"]], cat: "身體" },
+      { en: "foot", zh: "腳", bpmf: [["腳", "ㄐㄧㄠˇ"]], cat: "身體" },
+      { en: "head", zh: "頭", bpmf: [["頭", "ㄊㄡˊ"]], cat: "身體" },
+      { en: "hair", zh: "頭髮", bpmf: [["頭", "ㄊㄡˊ"], ["髮", "ㄈㄚˇ"]], cat: "身體" },
+      // 學校 School
+      { en: "book", zh: "書本", bpmf: [["書", "ㄕㄨ"], ["本", "ㄅㄣˇ"]], cat: "學校" },
+      { en: "pen", zh: "原子筆", bpmf: [["原", "ㄩㄢˊ"], ["子", "ㄗˇ"], ["筆", "ㄅㄧˇ"]], cat: "學校" },
+      { en: "pencil", zh: "鉛筆", bpmf: [["鉛", "ㄑㄧㄢ"], ["筆", "ㄅㄧˇ"]], cat: "學校" },
+      { en: "ruler", zh: "尺", bpmf: [["尺", "ㄔˇ"]], cat: "學校" },
+      { en: "bag", zh: "書包", bpmf: [["書", "ㄕㄨ"], ["包", "ㄅㄠ"]], cat: "學校" },
+      { en: "desk", zh: "書桌", bpmf: [["書", "ㄕㄨ"], ["桌", "ㄓㄨㄛ"]], cat: "學校" },
+      { en: "chair", zh: "椅子", bpmf: [["椅", "ㄧˇ"], ["子", "˙ㄗ"]], cat: "學校" },
+      { en: "teacher", zh: "老師", bpmf: [["老", "ㄌㄠˇ"], ["師", "ㄕ"]], cat: "學校" },
+      // 家庭與日常 Family & Home
+      { en: "mother", zh: "媽媽", bpmf: [["媽", "ㄇㄚ"], ["媽", "ㄇㄚ"]], cat: "家庭" },
+      { en: "father", zh: "爸爸", bpmf: [["爸", "ㄅㄚˋ"], ["爸", "ㄅㄚˋ"]], cat: "家庭" },
+      { en: "baby", zh: "寶寶", bpmf: [["寶", "ㄅㄠˇ"], ["寶", "ㄅㄠˇ"]], cat: "家庭" },
+      { en: "house", zh: "房子", bpmf: [["房", "ㄈㄤˊ"], ["子", "˙ㄗ"]], cat: "家居" },
+      { en: "bed", zh: "床", bpmf: [["床", "ㄔㄨㄤˊ"]], cat: "家居" },
+      { en: "door", zh: "門", bpmf: [["門", "ㄇㄣˊ"]], cat: "家居" },
+      { en: "window", zh: "窗戶", bpmf: [["窗", "ㄔㄨㄤ"], ["戶", "ㄏㄨˋ"]], cat: "家居" },
+      { en: "clock", zh: "時鐘", bpmf: [["時", "ㄕˊ"], ["鐘", "ㄓㄨㄥ"]], cat: "家居" },
+      // 交通 Transport
+      { en: "car", zh: "汽車", bpmf: [["汽", "ㄑㄧˋ"], ["車", "ㄔㄜ"]], cat: "交通" },
+      { en: "bus", zh: "公車", bpmf: [["公", "ㄍㄨㄥ"], ["車", "ㄔㄜ"]], cat: "交通" },
+      { en: "bike", zh: "腳踏車", bpmf: [["腳", "ㄐㄧㄠˇ"], ["踏", "ㄊㄚˋ"], ["車", "ㄔㄜ"]], cat: "交通" },
+      { en: "train", zh: "火車", bpmf: [["火", "ㄏㄨㄛˇ"], ["車", "ㄔㄜ"]], cat: "交通" },
+      { en: "plane", zh: "飛機", bpmf: [["飛", "ㄈㄟ"], ["機", "ㄐㄧ"]], cat: "交通" },
+      { en: "boat", zh: "小船", bpmf: [["小", "ㄒㄧㄠˇ"], ["船", "ㄔㄨㄢˊ"]], cat: "交通" }
+    ];
+
+    // 機甲戰士卡片圖鑑（GitHub 直連網址）
+    const MECHA_IMAGE_URL = "https://raw.githubusercontent.com/yehmiso-miso/my-images/main/e3055274-ff50-40bb-a592-deaf200fedff.png";
+
+    const COLLECTION_DB = [
+      { id: 1, name: "赤炎裝甲", rarity: 1, col: 0, row: 0 },
+      { id: 2, name: "烈焰戰甲", rarity: 2, col: 1, row: 0 },
+      { id: 3, name: "赤炎皇者", rarity: 3, col: 2, row: 0 },
+      { id: 4, name: "蒼藍疾風", rarity: 1, col: 3, row: 0 },
+      { id: 5, name: "疾風鋼翼", rarity: 2, col: 4, row: 0 },
+      { id: 6, name: "蒼穹戰凰", rarity: 3, col: 5, row: 0 },
+      { id: 7, name: "翠綠重砲", rarity: 1, col: 0, row: 1 },
+      { id: 8, name: "重砲堡壘", rarity: 2, col: 1, row: 1 },
+      { id: 9, name: "重砲霸王", rarity: 3, col: 2, row: 1 },
+      { id: 10, name: "雷光先鋒", rarity: 1, col: 3, row: 1 },
+      { id: 11, name: "雷霆衝擊", rarity: 2, col: 4, row: 1 },
+      { id: 12, name: "雷霆天尊", rarity: 3, col: 5, row: 1 },
+      { id: 13, name: "極光羽翼", rarity: 1, col: 0, row: 2 },
+      { id: 14, name: "極光聖翼", rarity: 2, col: 1, row: 2 },
+      { id: 15, name: "極光天使", rarity: 3, col: 2, row: 2 },
+      { id: 16, name: "黑曜暗影", rarity: 1, col: 3, row: 2 },
+      { id: 17, name: "暗影獵殺", rarity: 2, col: 4, row: 2 },
+      { id: 18, name: "暗影魔皇", rarity: 3, col: 5, row: 2 },
+      { id: 19, name: "黃金泰坦", rarity: 1, col: 0, row: 3 },
+      { id: 20, name: "黃金戰神", rarity: 2, col: 1, row: 3 },
+      { id: 21, name: "黃金神帝", rarity: 3, col: 2, row: 3 },
+      { id: 22, name: "星辰領主", rarity: 1, col: 3, row: 3 },
+      { id: 23, name: "星辰聖裁", rarity: 2, col: 4, row: 3 },
+      { id: 24, name: "星辰主宰", rarity: 3, col: 5, row: 3 }
+    ];
+
+    const RARITY = {
+      1: { label: "進化 I", long: "EVOLUTION I", cls: "bg-[#EFEDF3] text-[#87829A]" },
+      2: { label: "進化 II", long: "EVOLUTION II", cls: "bg-[#E7F0FA] text-[#3C78C3]" },
+      3: { label: "進化 III", long: "EVOLUTION III", cls: "bg-[#6B57D2] text-white" }
+    };
+
+    const shuffle = (arr) => {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+
+    // --- 3. 音效與朗讀 ---
+    let audioCtx = null;
+    const playSound = (type) => {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const ctx = audioCtx;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      const now = ctx.currentTime;
+      const end = (t) => { osc.start(now); osc.stop(now + t); };
+      if (type === 'correct') {
+        osc.type = 'sine'; osc.frequency.setValueAtTime(500, now); osc.frequency.exponentialRampToValueAtTime(1000, now + 0.1);
+        gain.gain.setValueAtTime(0.3, now); gain.gain.linearRampToValueAtTime(0, now + 0.3); end(0.3);
+      } else if (type === 'wrong') {
+        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(200, now); osc.frequency.linearRampToValueAtTime(100, now + 0.3);
+        gain.gain.setValueAtTime(0.3, now); gain.gain.linearRampToValueAtTime(0, now + 0.3); end(0.3);
+      } else if (type === 'shake') {
+        osc.type = 'square'; osc.frequency.setValueAtTime(100, now);
+        gain.gain.setValueAtTime(0.1, now); gain.gain.linearRampToValueAtTime(0, now + 0.1); end(0.1);
+      } else if (type === 'open') {
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(200, now); osc.frequency.exponentialRampToValueAtTime(800, now + 0.2);
+        gain.gain.setValueAtTime(0.5, now); gain.gain.linearRampToValueAtTime(0, now + 0.4); end(0.4);
+      } else if (type === 'win') {
+        osc.type = 'sine'; osc.frequency.setValueAtTime(400, now); osc.frequency.setValueAtTime(600, now + 0.1); osc.frequency.setValueAtTime(800, now + 0.2);
+        gain.gain.setValueAtTime(0.3, now); gain.gain.linearRampToValueAtTime(0, now + 0.6); end(0.6);
+      }
+    };
+
+    const speak = (text, lang = 'en-US') => {
+      if (!window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang;
+      u.rate = lang === 'en-US' ? 0.85 : 0.9;
+      window.speechSynthesis.speak(u);
+    };
+
+    // --- 4. UI 元件 ---
+    function BpmfText({ bpmf, size = "md" }) {
+      const charSize = size === "lg" ? "text-2xl md:text-3xl" : "text-lg md:text-xl";
+      const zySize = size === "lg" ? "text-[11px] md:text-[12px]" : "text-[9px] md:text-[10px]";
+      const splitTone = (zy) => {
+        const toneMatch = zy.match(/[ˊˇˋ˙]/);
+        return { body: zy.replace(/[ˊˇˋ˙]/g, ""), tone: toneMatch ? toneMatch[0] : "" };
+      };
+      return (
+        <span className="inline-flex items-center gap-1.5 flex-wrap justify-center">
+          {bpmf.map(([ch, zy], idx) => {
+            const { body, tone } = splitTone(zy);
+            const isLightTone = tone === "˙";
+            return (
+              <span key={idx} className="inline-flex items-center leading-none">
+                <span className={`font-bold ${charSize}`}>{ch}</span>
+                <span className="inline-flex items-center ml-[2px] relative">
+                  <span className="inline-flex flex-col items-center justify-center leading-[1.05]">
+                    {isLightTone && (
+                      <span className={`${zySize} text-[var(--accent-ink)] font-bold leading-[0.6] mb-[1px]`}>˙</span>
+                    )}
+                    {body.split("").map((sym, sIdx) => (
+                      <span key={sIdx} className={`${zySize} text-[var(--accent-ink)] font-medium block text-center`}>{sym}</span>
+                    ))}
+                  </span>
+                  {tone && !isLightTone && (
+                    <span className={`${zySize} text-[var(--accent-ink)] font-bold ml-[1px] self-center -mt-1`}>{tone}</span>
+                  )}
+                </span>
+              </span>
+            );
+          })}
+        </span>
+      );
+    }
+
+    function MechaCardImg({ item, className = "" }) {
+      const posX = (item.col / 5) * 100;
+      const posY = (item.row / 3) * 100;
+      return (
+        <div
+          className={`bg-no-repeat rounded-xl overflow-hidden shadow-sm border border-black/10 ${className}`}
+          style={{
+            backgroundImage: `url(${MECHA_IMAGE_URL})`,
+            backgroundSize: '600% 400%',
+            backgroundPosition: `${posX}% ${posY}%`,
+            aspectRatio: '2 / 3'
+          }}
+          role="img"
+          aria-label={item.name}
+        />
+      );
+    }
+
+    function Dialog({ children, onClose }) {
+      return (
+        <div className="fixed inset-0 z-50 bg-[#1E1B26]/60 flex items-center justify-center p-4" onClick={onClose}>
+          <div className="mb-card p-6 w-full max-w-sm text-center anim-pop" onClick={e => e.stopPropagation()}>
+            {children}
+          </div>
+        </div>
+      );
+    }
+
+    function LoginScreen({ onJoin }) {
+      const [name, setName] = useState('');
+      const [showTeacher, setShowTeacher] = useState(false);
+      const [pwd, setPwd] = useState('');
+      const [hint, setHint] = useState('');
+
+      const submit = () => {
+        const n = name.trim();
+        if (!n) { setHint('輸入名字才能幫你記錄喔！'); return; }
+        onJoin(n.slice(0, 20), false);
+      };
+
+      const submitTeacher = () => {
+        if (pwd === TEACHER_PWD) onJoin('Teacher', true);
+        else setHint('密碼錯誤');
+      };
+
+      return (
+        <div className="mb-root min-h-screen w-full flex items-center justify-center p-4">
+          <div className="mb-card anim-pop p-7 md:p-9 w-full max-w-sm text-center">
+            <div className="w-20 h-20 rounded-full bg-[var(--accent-soft)] mx-auto mb-5 flex items-center justify-center text-4xl">
+              <span className="anim-float">🤖</span>
+            </div>
+            <h1 className="text-2xl font-bold mb-1.5">機甲單字扭蛋</h1>
+            <p className="text-sm text-[var(--muted)] mb-7">答對 Starters 單字集點，收集 24 張機甲戰士！</p>
+            <label className="block text-left mb-label mb-1.5" htmlFor="mb-name">你的稱號（座號或代號，不要用全名）</label>
+            <input id="mb-name" type="text" maxLength={20} placeholder="例如：7號"
+              className="w-full px-4 py-3 rounded-xl bg-[var(--paper)] border border-transparent text-base outline-none focus:border-[var(--accent)] focus:bg-white transition-colors"
+              value={name} onChange={e => { setName(e.target.value); setHint(''); }} onKeyDown={e => e.key === 'Enter' && submit()} />
+            <p className="text-[var(--bad)] text-sm text-left min-h-[1.5rem] mt-1.5">{hint}</p>
+            <button onClick={submit} className="mb-btn w-full py-3.5 text-base">進入遊戲 →</button>
+
+            <div className="border-t border-[var(--line)] pt-4 mt-6">
+              {!showTeacher ? (
+                <button onClick={() => setShowTeacher(true)} className="text-[var(--muted)] text-sm hover:text-[var(--ink)]">🔒 老師登入</button>
+              ) : (
+                <div className="flex gap-2 items-center mb-fade">
+                  <input type="password" placeholder="老師密碼 (1234)" className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-[var(--line)] text-sm outline-none focus:border-[var(--accent)]"
+                    value={pwd} onChange={e => setPwd(e.target.value)} onKeyDown={e => e.key === 'Enter' && submitTeacher()} />
+                  <button onClick={submitTeacher} className="bg-[var(--ink)] text-white px-4 py-2 rounded-lg text-sm font-bold flex-shrink-0">進入</button>
+                  <button onClick={() => setShowTeacher(false)} className="text-[var(--muted)] px-1.5">✕</button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function StoreView({ coins, unlockedCount, onOpen }) {
+      const canSpin = coins >= BOX_COST;
+      const allCollected = unlockedCount >= COLLECTION_DB.length;
+      const caps = [
+        ['#F2B8C6', '18%', '30%'], ['#A9C8F0', '46%', '22%'], ['#F5D58A', '30%', '58%'],
+        ['#B9E0C8', '58%', '52%'], ['#CBBDF3', '70%', '30%'], ['#F2B8C6', '50%', '76%']
+      ];
+      return (
+        <div className="h-full flex flex-col md:flex-row items-center justify-center gap-6 md:gap-12 min-h-0 mb-fade overflow-y-auto">
+          <div className="flex flex-col items-center flex-shrink-0">
+            <div className="relative w-40 h-40 md:w-56 md:h-56 rounded-full bg-[var(--paper)] border border-[var(--line)] overflow-hidden">
+              {caps.map(([c, x, y], i) => (
+                <span key={i} className="absolute w-9 h-9 md:w-12 md:h-12 rounded-full" style={{ left: x, top: y, background: `linear-gradient(${c} 50%, #fff 50%)`, border: '1px solid rgba(0,0,0,.06)', transform: `translate(-50%,-50%) rotate(${i * 37}deg)` }} />
+              ))}
+            </div>
+            <div className="w-28 md:w-36 h-12 md:h-14 -mt-1 rounded-b-2xl rounded-t-md bg-[var(--accent)] flex items-center justify-center gap-2">
+              <span className="w-6 h-6 rounded-full bg-white/25 border-2 border-white/60" />
+              <span className="w-8 h-2.5 rounded-full bg-black/20" />
+            </div>
+          </div>
+
+          <div className="w-full max-w-sm flex flex-col gap-3 flex-shrink-0">
+            <div className="mb-1">
+              <h2 className="text-xl md:text-2xl font-bold">機甲戰士扭蛋機</h2>
+              <p className="text-sm text-[var(--muted)] mt-1">每答對 1 題得 1 點，集滿 {BOX_COST} 點即可轉動扭蛋（不重複）</p>
+            </div>
+
+            <button onClick={onOpen} disabled={!canSpin || allCollected}
+              className="mb-card text-left p-5 flex items-center gap-4 transition-colors enabled:hover:border-[var(--accent)] disabled:opacity-60 disabled:cursor-not-allowed">
+              <span className="w-12 h-12 rounded-xl bg-[var(--accent-soft)] flex items-center justify-center text-3xl flex-shrink-0">🤖</span>
+              <div className="flex-1 min-w-0">
+                <div className="font-bold text-lg">轉動機甲扭蛋</div>
+                <div className="text-xs text-[var(--muted)] mt-0.5">
+                  {allCollected ? '恭喜！已集滿全部 24 張' : canSpin ? '點擊抽出全新機甲戰士' : `還差 ${BOX_COST - coins} 點`}
+                </div>
+              </div>
+              <span className="mb-num text-lg text-[var(--gold)]">🪙 {BOX_COST}</span>
+            </button>
+
+            <div className="text-center text-xs text-[var(--muted)]">
+              已收集：<span className="mb-num text-[var(--ink)]">{unlockedCount}</span> / {COLLECTION_DB.length} 張
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function QuizView({ onResult, onRoundEnd, onGoStore }) {
+      const [qList, setQList] = useState([]);
+      const [states, setStates] = useState([]);
+      const [idx, setIdx] = useState(0);
+      const [mode, setMode] = useState('all');
+      const [roundPoints, setRoundPoints] = useState(0);
+      const [summary, setSummary] = useState(null);
+      const [feedback, setFeedback] = useState('');
+
+      const buildRound = (source, m) => {
+        const picked = shuffle(source).map(item => {
+          const others = shuffle(QUESTIONS.filter(x => x.en !== item.en)).slice(0, 3);
+          return { ...item, displayOptions: shuffle([item, ...others]) };
+        });
+        setQList(picked);
+        setStates(new Array(picked.length).fill(null));
+        setIdx(0); setMode(m); setRoundPoints(0); setFeedback(''); setSummary(null);
+      };
+
+      useEffect(() => { buildRound(QUESTIONS, 'all'); }, []);
+
+      if (qList.length === 0) return <div className="m-auto text-[var(--muted)]">題目準備中…</div>;
+      const q = qList[idx];
+      const st = states[idx];
+
+      const answer = (opt) => {
+        if (st) return;
+        const isCorrect = opt.en === q.en;
+        const next = [...states]; next[idx] = { isCorrect, selected: opt.en };
+        setStates(next);
+        if (isCorrect) {
+          setRoundPoints(r => r + REWARD_POINTS);
+          setFeedback(`答對了！+${REWARD_POINTS} 點`);
+          playSound('correct');
+        } else {
+          setFeedback('');
+          playSound('wrong');
+        }
+        onResult(isCorrect, q);
+      };
+
+      const goNext = () => {
+        if (idx < qList.length - 1) { setIdx(idx + 1); setFeedback(''); return; }
+        const correct = states.filter(s => s && s.isCorrect).length;
+        const wrong = states.filter(s => s && !s.isCorrect).length;
+        setSummary({ correct, wrong });
+        onRoundEnd();
+        playSound('win');
+      };
+
+      const retryWrong = () => {
+        const wrongQs = qList.filter((_, i) => states[i] && !states[i].isCorrect);
+        if (wrongQs.length > 0) buildRound(wrongQs, 'wrong'); else buildRound(QUESTIONS, 'all');
+      };
+
+      return (
+        <div className="min-h-full flex flex-col w-full max-w-2xl mx-auto gap-3 md:gap-4">
+          <div className="flex items-center gap-3 flex-shrink-0 text-sm">
+            <span className="whitespace-nowrap text-[var(--muted)]">
+              <span className="mb-num text-[var(--ink)]">{idx + 1}</span> / {qList.length}
+              <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-ink)]">{q.cat}</span>
+              {mode === 'wrong' && <span className="ml-1 text-xs px-2 py-0.5 rounded-full bg-[var(--bad-soft)] text-[var(--bad)]">錯題檔案</span>}
+            </span>
+            <div className="flex-1 h-1.5 bg-[var(--paper)] rounded-full overflow-hidden">
+              <div className="h-full bg-[var(--accent)] transition-all" style={{ width: `${((idx + 1) / qList.length) * 100}%` }} />
+            </div>
+          </div>
+
+          <button key={`${mode}-${idx}`} onClick={() => speak(q.en, 'en-US')}
+            className="mb-fade rounded-2xl bg-[var(--paper)] hover:bg-[#ECE8F4] transition-colors p-6 md:p-8 flex items-center justify-center gap-4 flex-shrink-0 cursor-pointer"
+            title="點擊朗讀英文">
+            <span className="text-4xl md:text-5xl font-extrabold tracking-wide text-[var(--ink)]">{q.en}</span>
+            <span className="p-2.5 rounded-full bg-white text-[var(--accent)] shadow-sm text-xl">🔊</span>
+          </button>
+
+          <div className="grid grid-cols-2 gap-3 flex-shrink-0">
+            {q.displayOptions.map(opt => {
+              let extra = st ? '' : 'live cursor-pointer';
+              if (st) {
+                if (opt.en === q.en) extra = '!border-[var(--good)] !bg-[var(--good-soft)] text-[var(--good)]';
+                else if (opt.en === st.selected) extra = '!border-[var(--bad)] !bg-[var(--bad-soft)] text-[var(--bad)]';
+                else extra = 'opacity-45';
+              }
+              return (
+                <div key={opt.en} role="button" onClick={() => answer(opt)}
+                  className={`mb-option relative p-4 min-h-[76px] md:min-h-[88px] flex items-center justify-center ${extra}`}>
+                  <BpmfText bpmf={opt.bpmf} size="md" />
+                  <button onClick={(e) => { e.stopPropagation(); speak(opt.zh, 'zh-TW'); }}
+                    className="absolute right-2 top-2 opacity-60 hover:opacity-100 text-sm" title="朗讀中文">🔊</button>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="flex-shrink-0 flex flex-col gap-2 min-h-[2rem]">
+            {st && st.isCorrect && (
+              <div className="mb-fade text-[var(--good)] font-bold flex items-center gap-2 justify-center text-base">
+                ✅ {feedback || '答對了！'}
+              </div>
+            )}
+            {st && !st.isCorrect && (
+              <div className="mb-fade text-[var(--bad)] font-bold flex items-center gap-2 justify-center flex-wrap text-base">
+                ❌ 正確答案是：<BpmfText bpmf={q.bpmf} size="md" />
+              </div>
+            )}
+          </div>
+
+          <div className="flex-1 min-h-0" />
+
+          <div className="flex gap-3 flex-shrink-0">
+            <button onClick={() => { setIdx(idx - 1); setFeedback(''); }} disabled={idx === 0}
+              className="mb-btn-ghost flex-1 justify-center py-3">← 上一題</button>
+            <button onClick={goNext} disabled={!st} className="mb-btn flex-[2] py-3 text-base">
+              {idx === qList.length - 1 ? '看結算' : '下一題 →'}
+            </button>
+          </div>
+
+          {summary && (
+            <Dialog onClose={() => {}}>
+              <div className="w-14 h-14 rounded-full bg-[var(--accent-soft)] mx-auto flex items-center justify-center mb-3 text-2xl">🏆</div>
+              <h2 className="text-xl font-bold">{summary.wrong === 0 ? '全部答對，太厲害了！' : (mode === 'wrong' ? '錯題練習完成！' : '完成一輪挑戰！')}</h2>
+              <div className="grid grid-cols-3 gap-2 my-5">
+                <div className="rounded-xl bg-[var(--good-soft)] p-2.5"><div className="mb-label">答對</div><div className="mb-num text-2xl text-[var(--good)]">{summary.correct}</div></div>
+                <div className="rounded-xl bg-[var(--bad-soft)] p-2.5"><div className="mb-label">答錯</div><div className="mb-num text-2xl text-[var(--bad)]">{summary.wrong}</div></div>
+                <div className="rounded-xl bg-[var(--gold-soft)] p-2.5"><div className="mb-label">點數</div><div className="mb-num text-2xl text-[var(--gold)]">+{roundPoints}</div></div>
+              </div>
+              <div className="flex flex-col gap-2">
+                <button onClick={() => { setSummary(null); onGoStore(); }} className="mb-btn py-3">去轉機甲扭蛋</button>
+                {summary.wrong > 0 && <button onClick={retryWrong} className="mb-btn-ghost justify-center py-3">練習錯題檔案（{summary.wrong} 題）</button>}
+                <button onClick={() => buildRound(QUESTIONS, 'all')} className="mb-btn-ghost justify-center py-3">全部重新挑戰</button>
+              </div>
+            </Dialog>
+          )}
+        </div>
+      );
+    }
+
+    function CollectionView({ items, onTip }) {
+      const uniq = new Set(items).size;
+      return (
+        <div className="h-full flex flex-col w-full max-w-4xl mx-auto min-h-0 mb-fade">
+          <div className="flex justify-between items-baseline mb-4 flex-shrink-0">
+            <h2 className="text-xl md:text-2xl font-bold">我的機甲圖鑑</h2>
+            <span className="text-sm text-[var(--muted)]"><span className="mb-num text-[var(--ink)]">{uniq}</span> / {COLLECTION_DB.length} 張</span>
+          </div>
+          <div className="h-1.5 bg-[var(--paper)] rounded-full overflow-hidden mb-5 flex-shrink-0">
+            <div className="h-full bg-[var(--accent)] rounded-full transition-all" style={{ width: `${(uniq / COLLECTION_DB.length) * 100}%` }} />
+          </div>
+          <div className="flex-1 min-h-0 overflow-y-auto grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 pb-4">
+            {COLLECTION_DB.map(it => {
+              const owned = items.includes(it.id);
+              const r = RARITY[it.rarity];
+              return (
+                <button key={it.id} onClick={() => onTip(owned ? `${it.name}\n（${r.label}）\n已解鎖收藏！` : `集滿 ${BOX_COST} 點轉動扭蛋機來解鎖「${it.name}」吧！`)}
+                  className={`flex flex-col items-center p-2 rounded-2xl border transition-all ${owned ? 'mb-card hover:border-[var(--accent)]' : 'bg-[var(--paper)] border-transparent opacity-60'}`}>
+                  {owned ? <MechaCardImg item={it} className="w-full mb-2" /> : (
+                    <div className="w-full rounded-xl bg-[#E3E0EC] flex items-center justify-center mb-2" style={{ aspectRatio: '2 / 3' }}>
+                      <span className="text-2xl opacity-40">?</span>
+                    </div>
+                  )}
+                  <span className={`text-xs font-bold truncate w-full text-center ${owned ? '' : 'text-[var(--muted)]'}`}>{owned ? it.name : '未解鎖'}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    function UnboxModal({ data, onClose }) {
+      const [stage, setStage] = useState('box');
+      const { item } = data;
+      const r = RARITY[item.rarity];
+      const open = () => {
+        if (stage !== 'box') return;
+        setStage('shaking'); playSound('shake');
+        setTimeout(() => {
+          setStage('opening'); playSound('open');
+          setTimeout(() => { setStage('prize'); playSound('win'); }, 400);
+        }, 800);
+      };
+      return (
+        <div className="mb-root fixed inset-0 z-50 !bg-[#1E1B26]/85 flex items-center justify-center p-4 overflow-hidden">
+          {stage === 'prize' && <div className="glow z-0" />}
+          {stage !== 'prize' ? (
+            <button onClick={open} className="relative z-10 flex flex-col items-center cursor-pointer">
+              <span className={`block text-[120px] md:text-[150px] ${stage === 'shaking' ? 'anim-shake' : ''} ${stage === 'opening' ? 'anim-open' : ''}`}>🥚</span>
+              <span className="text-[var(--gold)] text-sm font-bold tracking-[0.3em] mt-2">機甲戰士扭蛋</span>
+              <span className="text-white/90 font-bold text-lg mt-4">點一下打開</span>
+            </button>
+          ) : (
+            <div className="relative z-10 mb-card p-6 w-full max-w-xs text-center anim-pop">
+              <span className={`inline-block text-xs font-bold px-3 py-1 rounded-full mb-3 ${r.cls}`}>{r.long}</span>
+              <MechaCardImg item={item} className="w-48 mx-auto mb-4 shadow-lg" />
+              <h2 className="text-2xl font-bold mb-1">{item.name}</h2>
+              <p className="text-sm text-[var(--muted)] mb-5">恭喜獲得全新機甲戰士！</p>
+              <button onClick={onClose} className="mb-btn w-full py-3">收進機甲圖鑑</button>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function TeacherView({ onLogout, onTip }) {
+      const [list, setList] = useState([]);
+      const refresh = () => setList(Object.values(loadAllPlayers()));
+      useEffect(() => { refresh(); }, []);
+      const acc = (p) => (p.totalAnswered ? Math.round((p.correctCount || 0) / p.totalAnswered * 100) : 0);
+
+      const downloadCSV = () => {
+        const q = (s) => `"${String(s ?? '').replace(/"/g, '""')}"`;
+        const headers = ["稱號", "點數", "收集機甲", "答對題數", "總作答數", "正確率(%)", "完成輪數", "錯題檔案", "最後上線"];
+        const rows = list.map(p => [
+          q(p.nickname), p.coins || 0, new Set(p.unlockedItems || []).size,
+          p.correctCount || 0, p.totalAnswered || 0, acc(p), p.rounds || 0,
+          q((p.wrongQuestions || []).join(' / ')), q(p.lastActive ? new Date(p.lastActive).toLocaleString('zh-TW') : '')
+        ].join(","));
+        const blob = new Blob(["\uFEFF" + [headers.join(","), ...rows].join("\n")], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `機甲單字成績_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+      };
+
+      const clearAll = () => {
+        localStorage.removeItem(STORAGE_KEY);
+        refresh();
+        onTip("已清除這台裝置上的所有學生紀錄。");
+      };
+
+      const td = "px-4 py-3 whitespace-nowrap";
+      return (
+        <div className="h-full flex flex-col w-full max-w-6xl mx-auto min-h-0 mb-fade">
+          <div className="flex justify-between items-end mb-5 flex-shrink-0 flex-wrap gap-3">
+            <div>
+              <div className="mb-label">老師後台（本機紀錄）</div>
+              <h2 className="text-xl md:text-2xl font-bold mt-0.5">學生紀錄 <span className="mb-num text-base text-[var(--muted)] ml-1">{list.length} 人</span></h2>
+            </div>
+            <div className="flex gap-2 flex-wrap">
+              <button onClick={downloadCSV} className="mb-btn-ghost">📥 匯出報表</button>
+              <button onClick={clearAll} className="mb-btn-ghost !text-[var(--bad)]">🗑️ 清除紀錄</button>
+              <button onClick={onLogout} className="mb-btn-ghost">登出</button>
+            </div>
+          </div>
+          <div className="flex-1 min-h-0 overflow-auto mb-card">
+            <table className="w-full text-left min-w-[700px] text-sm">
+              <thead className="bg-[var(--paper)] text-[var(--muted)] text-xs sticky top-0 z-10">
+                <tr>{["稱號", "點數", "收集", "答對/作答", "正確率", "輪數", "錯題檔案（最近 3 題）"].map(h => <th key={h} className="px-4 py-3 font-medium whitespace-nowrap">{h}</th>)}</tr>
+              </thead>
+              <tbody>
+                {list.length === 0 ? (
+                  <tr><td colSpan={7} className="p-10 text-center text-[var(--muted)]">目前還沒有學生紀錄</td></tr>
+                ) : list.map(p => (
+                  <tr key={p.nickname} className="border-t border-[var(--line)] hover:bg-[#FBFAFD]">
+                    <td className={`${td} font-bold`}>{p.nickname}</td>
+                    <td className={`${td} mb-num`}>{p.coins || 0}</td>
+                    <td className={`${td} mb-num`}>{new Set(p.unlockedItems || []).size} / {COLLECTION_DB.length}</td>
+                    <td className={`${td} mb-num`}>{p.correctCount || 0} / {p.totalAnswered || 0}</td>
+                    <td className={`${td} mb-num ${acc(p) >= 80 ? 'text-[var(--good)]' : acc(p) >= 60 ? 'text-[var(--gold)]' : 'text-[var(--bad)]'}`}>{acc(p)}%</td>
+                    <td className={`${td} mb-num`}>{p.rounds || 0}</td>
+                    <td className="px-4 py-3 text-[var(--bad)] max-w-[300px] truncate">{(p.wrongQuestions || []).slice(-3).join('｜')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      );
+    }
+
+    // --- 5. 主程式 ---
+    function App() {
+      const [nickname, setNickname] = useState('');
+      const [isTeacher, setIsTeacher] = useState(false);
+      const [hasJoined, setHasJoined] = useState(false);
+      const [currentTab, setCurrentTab] = useState('quiz');
+      const [alertMsg, setAlertMsg] = useState(null);
+      const [unbox, setUnbox] = useState(null);
+
+      const [coins, setCoins] = useState(0);
+      const [unlockedItems, setUnlockedItems] = useState([]);
+      const [correctCount, setCorrectCount] = useState(0);
+      const [totalAnswered, setTotalAnswered] = useState(0);
+      const [rounds, setRounds] = useState(0);
+      const [wrongQuestions, setWrongQuestions] = useState([]);
+
+      const persist = (name, nextData) => {
+        const all = loadAllPlayers();
+        const k = playerKey(name);
+        all[k] = { ...all[k], nickname: name, ...nextData, lastActive: new Date().toISOString() };
+        saveAllPlayers(all);
+      };
+
+      const handleLogin = (name, teacherMode) => {
+        setNickname(name);
+        setIsTeacher(teacherMode);
+        setHasJoined(true);
+        if (teacherMode) {
+          setCurrentTab('teacher');
+        } else {
+          const all = loadAllPlayers();
+          const saved = all[playerKey(name)] || {};
+          setCoins(saved.coins || 0);
+          setUnlockedItems(saved.unlockedItems || []);
+          setCorrectCount(saved.correctCount || 0);
+          setTotalAnswered(saved.totalAnswered || 0);
+          setRounds(saved.rounds || 0);
+          setWrongQuestions(saved.wrongQuestions || []);
+          setCurrentTab('quiz');
+        }
+      };
+
+      const handleLogout = () => {
+        setHasJoined(false); setNickname(''); setIsTeacher(false); setCurrentTab('quiz');
+      };
+
+      const handleQuizResult = (isCorrect, q) => {
+        const newTotal = totalAnswered + 1;
+        const newCorrect = correctCount + (isCorrect ? 1 : 0);
+        const newCoins = coins + (isCorrect ? REWARD_POINTS : 0);
+        const wordKey = `${q.en} (${q.zh})`;
+        const newWrong = (!isCorrect && !wrongQuestions.includes(wordKey)) ? [...wrongQuestions, wordKey] : wrongQuestions;
+        setTotalAnswered(newTotal); setCorrectCount(newCorrect); setCoins(newCoins); setWrongQuestions(newWrong);
+        persist(nickname, { coins: newCoins, correctCount: newCorrect, totalAnswered: newTotal, unlockedItems, rounds, wrongQuestions: newWrong });
+      };
+
+      const handleRoundEnd = () => {
+        const n = rounds + 1;
+        setRounds(n);
+        persist(nickname, { coins, correctCount, totalAnswered, unlockedItems, rounds: n, wrongQuestions });
+      };
+
+      const handleOpenBox = () => {
+        if (coins < BOX_COST) return;
+        const available = COLLECTION_DB.filter(it => !unlockedItems.includes(it.id));
+        if (available.length === 0) { setAlertMsg("太神啦！你已經集滿全部 24 張機甲戰士卡片了！"); return; }
+        const item = available[Math.floor(Math.random() * available.length)];
+        const newCoins = coins - BOX_COST;
+        const newItems = [...unlockedItems, item.id];
+        setCoins(newCoins); setUnlockedItems(newItems);
+        persist(nickname, { coins: newCoins, correctCount, totalAnswered, unlockedItems: newItems, rounds, wrongQuestions });
+        setUnbox({ item });
+      };
+
+      if (!hasJoined) return <LoginScreen onJoin={handleLogin} />;
+
+      const tabs = isTeacher
+        ? [{ id: 'teacher', label: '後台', icon: '👥' }]
+        : [
+            { id: 'home', label: '扭蛋機', icon: '🎰' },
+            { id: 'quiz', label: '單字挑戰', icon: '✏️' },
+            { id: 'collection', label: '機甲圖鑑', icon: '📘' }
+          ];
+
+      return (
+        <div className="mb-root flex flex-col h-screen w-full overflow-hidden">
+          <div className="md:hidden flex justify-between items-center px-4 bg-[var(--card)] border-b border-[var(--line)] z-20 flex-shrink-0 h-14">
+            <div className="flex items-center gap-2">
+              <span className="w-7 h-7 rounded-lg bg-[var(--accent-soft)] flex items-center justify-center text-sm">🤖</span>
+              <span className="font-bold text-[15px]">Starters 機甲大挑戰</span>
+            </div>
+            {isTeacher ? (
+              <button onClick={handleLogout} className="text-sm text-[var(--muted)]">登出</button>
+            ) : (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--paper)] border border-[var(--line)] text-xs font-bold mb-num">🪙 {coins} 點</span>
+            )}
+          </div>
+
+          <div className="flex flex-col md:flex-row flex-1 relative w-full h-full overflow-hidden md:p-5 md:gap-5 max-w-7xl mx-auto">
+            <nav className="order-2 md:order-1 fixed bottom-0 left-0 w-full bg-[var(--card)] border-t border-[var(--line)] z-30 pb-safe md:relative md:h-full md:w-60 md:rounded-2xl md:border md:flex md:flex-col md:p-5 flex justify-around items-center md:justify-start md:items-stretch flex-shrink-0 h-16 md:h-auto">
+              <div className="hidden md:flex items-center gap-3 mb-6 px-1">
+                <span className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] flex items-center justify-center text-xl">🤖</span>
+                <div className="min-w-0">
+                  <h1 className="font-bold text-[17px] leading-tight">機甲單字扭蛋</h1>
+                  <p className="text-[var(--muted)] text-xs mt-0.5 truncate">YLE Starters・直式注音</p>
+                </div>
+              </div>
+
+              {!isTeacher && (
+                <div className="hidden md:block rounded-xl border border-[var(--line)] mb-5 p-3">
+                  <div className="mb-label mb-1">目前集點（滿 {BOX_COST} 點抽機甲）</div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-lg">🪙</span>
+                    <span className="mb-num text-2xl">{coins}</span>
+                    <span className="text-xs text-[var(--muted)]">點</span>
+                  </div>
+                  <div className="h-1.5 bg-[var(--paper)] rounded-full overflow-hidden mt-2">
+                    <div className="h-full bg-[var(--gold)] transition-all" style={{ width: `${Math.min(100, (coins / BOX_COST) * 100)}%` }} />
+                  </div>
+                </div>
+              )}
+
+              <div className="flex md:flex-col w-full md:gap-1 justify-around md:justify-start h-full md:h-auto items-center md:items-stretch">
+                {tabs.map(t => (
+                  <button key={t.id} onClick={() => setCurrentTab(t.id)}
+                    className={`flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-3 px-3 md:px-4 py-2 md:py-2.5 rounded-xl text-xs md:text-sm font-medium transition-colors ${currentTab === t.id ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)] font-bold' : 'text-[var(--muted)] hover:bg-[var(--paper)] hover:text-[var(--ink)]'}`}>
+                    <span>{t.icon}</span><span>{t.label}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="hidden md:flex mt-auto pt-4 border-t border-[var(--line)] flex-col gap-2 text-xs text-[var(--muted)]">
+                <span>{isTeacher ? '老師模式' : '💾 自動儲存在此裝置'}</span>
+                <div className="flex items-center justify-between">
+                  <span className="truncate mr-2">{isTeacher ? '老師' : nickname}</span>
+                  <button onClick={handleLogout} className="hover:text-[var(--bad)] flex-shrink-0">登出</button>
+                </div>
+              </div>
+            </nav>
+
+            <main className="order-1 md:order-2 flex-1 bg-[var(--card)] md:rounded-2xl md:border border-[var(--line)] relative overflow-hidden h-full flex flex-col pb-16 md:pb-0">
+              <div className="w-full h-full flex flex-col p-4 md:p-8 min-h-0 overflow-y-auto">
+                {currentTab === 'home' && !isTeacher && <StoreView coins={coins} unlockedCount={unlockedItems.length} onOpen={handleOpenBox} />}
+                {currentTab === 'quiz' && !isTeacher && <QuizView onResult={handleQuizResult} onRoundEnd={handleRoundEnd} onGoStore={() => setCurrentTab('home')} />}
+                {currentTab === 'collection' && !isTeacher && <CollectionView items={unlockedItems} onTip={setAlertMsg} />}
+                {currentTab === 'teacher' && isTeacher && <TeacherView onLogout={handleLogout} onTip={setAlertMsg} />}
+              </div>
+            </main>
+          </div>
+
+          {unbox && <UnboxModal data={unbox} onClose={() => setUnbox(null)} />}
+          {alertMsg && (
+            <Dialog onClose={() => setAlertMsg(null)}>
+              <p className="text-base whitespace-pre-line leading-relaxed mb-6">{alertMsg}</p>
+              <button onClick={() => setAlertMsg(null)} className="mb-btn w-full py-3">知道了</button>
+            </Dialog>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

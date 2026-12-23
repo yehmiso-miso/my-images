@@ -11,7 +11,11 @@
   <style>
     body {
       font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-      background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
+      background:
+        radial-gradient(circle at 12% 10%, #fde2e4 0%, transparent 32%),
+        radial-gradient(circle at 88% 14%, #dbeafe 0%, transparent 35%),
+        radial-gradient(circle at 50% 95%, #fef3c7 0%, transparent 42%),
+        #fffdf9;
       min-height: 100vh;
     }
     .zhuyin-vertical {
@@ -25,6 +29,32 @@
       background-size: 600% 400%;
       background-repeat: no-repeat;
     }
+    .cute-card {
+      box-shadow: 0 10px 28px -12px rgba(79, 70, 229, 0.16), 0 4px 0 0 #e2e8f0;
+    }
+    .cute-btn {
+      box-shadow: 0 4px 0 0 rgba(15, 23, 42, 0.12);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .cute-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 0 rgba(15, 23, 42, 0.12);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .float-slow {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.86); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in {
+      animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
   </style>
 </head>
 <body>
@@ -37,7 +67,14 @@
     const STORAGE_KEY = "yle_mecha_gacha_v1";
     const TOTAL_MECHAS = 24;
 
-    const CATEGORIES = ["全部", "動物", "顏色", "食物", "家庭", "衣物"];
+    const CATEGORIES = [
+      { name: "全部", icon: "✨", activeClass: "bg-gradient-to-r from-sky-400 to-indigo-400 text-white border-indigo-500" },
+      { name: "動物", icon: "🐾", activeClass: "bg-gradient-to-r from-amber-400 to-orange-400 text-white border-orange-500" },
+      { name: "顏色", icon: "🎨", activeClass: "bg-gradient-to-r from-pink-400 to-rose-400 text-white border-rose-500" },
+      { name: "食物", icon: "🍓", activeClass: "bg-gradient-to-r from-emerald-400 to-teal-400 text-white border-teal-500" },
+      { name: "家庭", icon: "🏡", activeClass: "bg-gradient-to-r from-violet-400 to-purple-400 text-white border-purple-500" },
+      { name: "衣物", icon: "🧢", activeClass: "bg-gradient-to-r from-cyan-400 to-blue-400 text-white border-blue-500" }
+    ];
 
     const WORDS = [
       // 動物
@@ -81,6 +118,33 @@
       { id: "w30", en: "sock", zh: "襪子", zhuyin: "ㄨㄚˋ ˙ㄗ", category: "衣物" }
     ];
 
+    function CuteBotBadge({ size = 56 }) {
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 64 64"
+          className="float-slow shrink-0"
+          aria-hidden="true"
+        >
+          <line x1="32" y1="5" x2="32" y2="14" stroke="#6366f1" strokeWidth="3.5" strokeLinecap="round" />
+          <circle cx="32" cy="5" r="4.5" fill="#fb7185" />
+          <rect x="6" y="25" width="7" height="16" rx="3.5" fill="#38bdf8" />
+          <rect x="51" y="25" width="7" height="16" rx="3.5" fill="#38bdf8" />
+          <rect x="13" y="14" width="38" height="36" rx="14" fill="#ffffff" stroke="#818cf8" strokeWidth="3" />
+          <rect x="18" y="21" width="28" height="20" rx="9" fill="#eef2ff" />
+          <circle cx="25.5" cy="31" r="4" fill="#1e293b" />
+          <circle cx="24.2" cy="29.5" r="1.4" fill="#ffffff" />
+          <circle cx="38.5" cy="31" r="4" fill="#1e293b" />
+          <circle cx="37.2" cy="29.5" r="1.4" fill="#ffffff" />
+          <circle cx="21" cy="36" r="2.6" fill="#fda4af" opacity="0.85" />
+          <circle cx="43" cy="36" r="2.6" fill="#fda4af" opacity="0.85" />
+          <path d="M29 36 Q32 39.5 35 36" fill="none" stroke="#f43f5e" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M24 55 L32 60 L40 55 Z" fill="#fbbf24" />
+        </svg>
+      );
+    }
+
     function speakText(text, lang = "en-US") {
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
@@ -99,15 +163,15 @@
         gain.connect(ctx.destination);
         if (type === "ok") {
           osc.frequency.setValueAtTime(660, ctx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(990, ctx.currentTime + 0.14);
+          osc.frequency.exponentialRampToValueAtTime(1046, ctx.currentTime + 0.16);
         } else {
           osc.frequency.setValueAtTime(280, ctx.currentTime);
           osc.frequency.exponentialRampToValueAtTime(170, ctx.currentTime + 0.18);
         }
         gain.gain.setValueAtTime(0.12, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
         osc.start();
-        osc.stop(ctx.currentTime + 0.21);
+        osc.stop(ctx.currentTime + 0.23);
       } catch (_) {}
     }
 
@@ -121,7 +185,7 @@
 
       return (
         <div
-          className="mecha-sprite rounded-xl border border-slate-200 bg-white shadow-sm shrink-0"
+          className="mecha-sprite rounded-2xl border-2 border-pink-200 bg-white shadow-sm shrink-0"
           style={{
             width: `${size}px`,
             height: `${size}px`,
@@ -173,6 +237,8 @@
         mechas: []
       };
 
+      const pointProgress = Math.min(100, (currentStudent.points % 10) * 10);
+
       const makeQuestion = (targetPool = pool) => {
         const target = targetPool[Math.floor(Math.random() * targetPool.length)];
         const distractors = WORDS.filter((w) => w.id !== target.id)
@@ -210,7 +276,7 @@
         const isCorrect = opt.id === question.target.id;
         if (isCorrect) {
           playTone("ok");
-          setFeedback({ ok: true, text: `答對了！${question.target.en} = ${question.target.zh}` });
+          setFeedback({ ok: true, text: `🌟 太棒了！${question.target.en} = ${question.target.zh}（+1 點）` });
           updateStudent((s) => ({
             ...s,
             points: s.points + 1,
@@ -220,7 +286,7 @@
           playTone("no");
           setFeedback({
             ok: false,
-            text: `再試一次！正確是 ${question.target.en}（${question.target.zh}）`
+            text: `💗 差一點！正確是 ${question.target.en}（${question.target.zh}）`
           });
           updateStudent((s) => ({
             ...s,
@@ -265,24 +331,32 @@
 
       if (!loggedIn) {
         return (
-          <div className="max-w-md mx-auto pt-16 px-4">
-            <div className="bg-white rounded-3xl shadow-lg p-7 border border-blue-100 text-center space-y-5">
-              <div className="text-3xl font-bold text-slate-800">機甲單字扭蛋</div>
-              <p className="text-slate-600 text-sm">YLE Starters ・ 直式注音 ・ 答對 10 點抽機甲</p>
+          <div className="max-w-md mx-auto pt-14 px-4">
+            <div className="bg-white/95 cute-card rounded-[2rem] p-8 border-2 border-pink-100 text-center space-y-5 pop-in">
+              <div className="flex justify-center">
+                <CuteBotBadge size={74} />
+              </div>
+              <div className="space-y-1">
+                <span className="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+                  🤖 迷你機甲學院
+                </span>
+                <h1 className="text-3xl font-black text-slate-800">機甲單字扭蛋</h1>
+                <p className="text-slate-500 text-sm">YLE Starters ・ 直式注音 ・ 滿 10 點抽可愛機甲</p>
+              </div>
               <div className="text-left space-y-2">
-                <label className="text-sm font-medium text-slate-700">輸入座號或代號</label>
+                <label className="text-sm font-bold text-slate-700">輸入座號或小名</label>
                 <input
                   value={seatId}
                   onChange={(e) => setSeatId(e.target.value.trim())}
-                  placeholder="例如：1號"
-                  className="w-full px-4 py-3 rounded-xl border border-slate-300 text-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="例如：1號、小恐龍"
+                  className="w-full px-4 py-3 rounded-2xl border-2 border-sky-200 bg-sky-50/40 text-lg focus:outline-none focus:border-pink-400"
                 />
               </div>
               <button
                 onClick={() => seatId && setLoggedIn(true)}
-                className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-lg transition"
+                className="cute-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-400 via-rose-400 to-amber-400 text-white font-extrabold text-lg"
               >
-                開始挑戰
+                🚀 出發挑戰！
               </button>
             </div>
           </div>
@@ -292,72 +366,99 @@
       return (
         <div className="max-w-4xl mx-auto p-4 md:p-6 space-y-5">
           {/* 頂部狀態列 */}
-          <header className="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <span className="px-3 py-1 rounded-full bg-blue-100 text-blue-800 font-bold text-sm">
-                {seatId}
-              </span>
-              <span className="text-sm text-slate-700">
-                點數：<strong>{currentStudent.points}</strong> / 10
-              </span>
-              <span className="text-sm text-slate-700">
-                圖鑑：<strong>{currentStudent.mechas.length}</strong> / {TOTAL_MECHAS}
-              </span>
+          <header className="bg-white/95 cute-card rounded-[1.75rem] border-2 border-sky-100 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <CuteBotBadge size={48} />
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="px-3 py-0.5 rounded-full bg-pink-100 text-pink-700 font-extrabold text-sm">
+                      💖 {seatId}
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 font-bold text-xs">
+                      ⭐ {currentStudent.points} 點
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700 font-bold text-xs">
+                      🛡️ 圖鑑 {currentStudent.mechas.length}/{TOTAL_MECHAS}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={handleGacha}
+                  disabled={currentStudent.points < 10}
+                  className={`cute-btn px-4 py-2 rounded-2xl font-extrabold text-sm ${
+                    currentStudent.points >= 10
+                      ? "bg-gradient-to-r from-amber-400 to-pink-400 text-white"
+                      : "bg-slate-100 text-slate-400 cursor-not-allowed shadow-none"
+                  }`}
+                >
+                  🎰 扭蛋抽卡
+                </button>
+                <button
+                  onClick={() => setTab("quiz")}
+                  className={`cute-btn px-3.5 py-2 rounded-2xl text-sm font-bold ${
+                    tab === "quiz"
+                      ? "bg-sky-400 text-white"
+                      : "bg-sky-50 text-sky-700 hover:bg-sky-100"
+                  }`}
+                >
+                  📝 測驗
+                </button>
+                <button
+                  onClick={() => setTab("album")}
+                  className={`cute-btn px-3.5 py-2 rounded-2xl text-sm font-bold ${
+                    tab === "album"
+                      ? "bg-violet-400 text-white"
+                      : "bg-violet-50 text-violet-700 hover:bg-violet-100"
+                  }`}
+                >
+                  🤖 圖鑑
+                </button>
+                <button
+                  onClick={() => setTab("teacher")}
+                  className={`cute-btn px-3.5 py-2 rounded-2xl text-sm font-bold ${
+                    tab === "teacher"
+                      ? "bg-slate-700 text-white"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  }`}
+                >
+                  👩‍🏫 後台
+                </button>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleGacha}
-                disabled={currentStudent.points < 10}
-                className={`px-4 py-2 rounded-xl font-semibold text-sm transition ${
-                  currentStudent.points >= 10
-                    ? "bg-amber-500 hover:bg-amber-600 text-white shadow"
-                    : "bg-slate-200 text-slate-400 cursor-not-allowed"
-                }`}
-              >
-                扭蛋抽卡
-              </button>
-              <button
-                onClick={() => setTab("quiz")}
-                className={`px-3 py-2 rounded-xl text-sm font-medium ${
-                  tab === "quiz" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700"
-                }`}
-              >
-                測驗
-              </button>
-              <button
-                onClick={() => setTab("album")}
-                className={`px-3 py-2 rounded-xl text-sm font-medium ${
-                  tab === "album" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700"
-                }`}
-              >
-                機甲圖鑑
-              </button>
-              <button
-                onClick={() => setTab("teacher")}
-                className={`px-3 py-2 rounded-xl text-sm font-medium ${
-                  tab === "teacher" ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-700"
-                }`}
-              >
-                老師後台
-              </button>
+
+            {/* 扭蛋能量條 */}
+            <div className="flex items-center gap-3 text-xs font-bold text-slate-500">
+              <span className="shrink-0">扭蛋能量</span>
+              <div className="flex-1 h-3 rounded-full bg-amber-100 overflow-hidden border border-amber-200">
+                <div
+                  className="h-full bg-gradient-to-r from-amber-300 via-pink-400 to-rose-400 transition-all duration-300"
+                  style={{ width: `${currentStudent.points >= 10 ? 100 : pointProgress}%` }}
+                />
+              </div>
+              <span className="shrink-0 text-amber-700">
+                {currentStudent.points >= 10 ? "可抽卡！" : `${currentStudent.points % 10}/10`}
+              </span>
             </div>
           </header>
 
           {/* 抽卡彈窗 */}
           {pulledMecha && (
-            <div className="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 flex items-center justify-between gap-4">
+            <div className="pop-in bg-gradient-to-r from-amber-50 via-pink-50 to-sky-50 border-2 border-pink-300 rounded-[1.75rem] p-5 flex items-center justify-between gap-4 cute-card">
               <div className="flex items-center gap-4">
-                <MechaAvatar index={pulledMecha} size={88} />
+                <MechaAvatar index={pulledMecha} size={92} />
                 <div>
-                  <div className="text-xs font-bold text-amber-700">恭喜獲得機甲戰士！</div>
-                  <div className="text-xl font-extrabold text-slate-900">NO.{pulledMecha} 號機甲</div>
+                  <div className="text-xs font-extrabold text-pink-500">🎉 叮咚！新夥伴報到</div>
+                  <div className="text-2xl font-black text-slate-800">NO.{pulledMecha} 號小機甲</div>
                 </div>
               </div>
               <button
                 onClick={() => setPulledMecha(null)}
-                className="px-4 py-2 rounded-xl bg-amber-500 text-white font-semibold"
+                className="cute-btn px-4 py-2.5 rounded-2xl bg-pink-400 text-white font-bold"
               >
-                收進圖鑑
+                收進圖鑑 💕
               </button>
             </div>
           )}
@@ -365,54 +466,54 @@
           {tab === "quiz" && (
             <section className="space-y-4">
               {/* 單字類別分類篩選按鈕 */}
-              <div className="bg-white rounded-2xl p-3 border border-slate-200 flex flex-wrap gap-2">
+              <div className="bg-white/95 cute-card rounded-[1.5rem] p-3 border-2 border-amber-100 flex flex-wrap gap-2">
                 {CATEGORIES.map((cat) => {
-                  const active = selectedCategory === cat;
+                  const active = selectedCategory === cat.name;
                   return (
                     <button
-                      key={cat}
-                      onClick={() => setSelectedCategory(cat)}
-                      className={`px-4 py-2 rounded-xl text-sm font-semibold transition ${
+                      key={cat.name}
+                      onClick={() => setSelectedCategory(cat.name)}
+                      className={`cute-btn px-4 py-2 rounded-2xl text-sm font-extrabold border transition ${
                         active
-                          ? "bg-indigo-600 text-white shadow-sm"
-                          : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                          ? cat.activeClass
+                          : "bg-white text-slate-600 border-slate-200 hover:bg-amber-50"
                       }`}
                     >
-                      {cat}
+                      {cat.icon} {cat.name}
                     </button>
                   );
                 })}
               </div>
 
               {question && (
-                <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 space-y-6">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 font-semibold">
-                      分類：{question.target.category}
+                <div className="bg-white/95 cute-card rounded-[2rem] border-2 border-pink-100 p-6 md:p-8 space-y-6">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-800 font-extrabold">
+                      🏷️ {question.target.category}
                     </span>
                     <button
                       onClick={() => speakText(question.target.en, "en-US")}
-                      className="px-4 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold text-sm"
+                      className="cute-btn px-4 py-2 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-700 font-extrabold text-sm"
                     >
-                      🔊 朗讀英文
+                      🔊 聽聽看
                     </button>
                   </div>
 
-                  <div className="text-center py-4">
-                    <div className="text-5xl font-black tracking-wide text-slate-900">
+                  <div className="text-center py-5 rounded-[1.5rem] bg-gradient-to-b from-sky-50/80 to-pink-50/60 border border-dashed border-sky-200">
+                    <div className="text-5xl md:text-6xl font-black tracking-wide text-slate-800">
                       {question.target.en}
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
                     {question.options.map((opt) => (
                       <button
                         key={opt.id}
                         onClick={() => handleAnswer(opt)}
-                        className="group bg-slate-50 hover:bg-blue-50 border-2 border-slate-200 hover:border-blue-400 rounded-2xl p-4 flex items-center justify-center gap-3 transition"
+                        className="cute-btn bg-white hover:bg-pink-50/70 border-2 border-sky-100 hover:border-pink-300 rounded-3xl p-4 flex items-center justify-center gap-3"
                       >
-                        <div className="text-2xl font-bold text-slate-800">{opt.zh}</div>
-                        <div className="zhuyin-vertical text-sm font-semibold text-slate-600 border-l border-slate-300 pl-2">
+                        <div className="text-2xl font-black text-slate-800">{opt.zh}</div>
+                        <div className="zhuyin-vertical text-sm font-bold text-slate-500 border-l-2 border-dotted border-pink-200 pl-2">
                           {opt.zhuyin}
                         </div>
                       </button>
@@ -421,10 +522,10 @@
 
                   {feedback && (
                     <div
-                      className={`text-center py-3 px-4 rounded-xl font-semibold ${
+                      className={`pop-in text-center py-3.5 px-4 rounded-2xl font-extrabold text-base ${
                         feedback.ok
-                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                          : "bg-rose-50 text-rose-700 border border-rose-200"
+                          ? "bg-emerald-100 text-emerald-800 border-2 border-emerald-200"
+                          : "bg-rose-100 text-rose-800 border-2 border-rose-200"
                       }`}
                     >
                       {feedback.text}
@@ -436,9 +537,9 @@
           )}
 
           {tab === "album" && (
-            <section className="bg-white rounded-3xl p-6 border border-slate-200 space-y-4">
-              <h2 className="text-lg font-bold text-slate-800">
-                機甲戰士圖鑑（{currentStudent.mechas.length} / {TOTAL_MECHAS}）
+            <section className="bg-white/95 cute-card rounded-[2rem] p-6 border-2 border-violet-100 space-y-4">
+              <h2 className="text-lg font-black text-slate-800">
+                🤖 機甲戰士圖鑑（{currentStudent.mechas.length} / {TOTAL_MECHAS}）
               </h2>
               <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4">
                 {Array.from({ length: TOTAL_MECHAS }, (_, i) => i + 1).map((no) => {
@@ -446,13 +547,15 @@
                   return (
                     <div
                       key={no}
-                      className={`rounded-2xl p-2 border flex flex-col items-center gap-1 ${
-                        unlocked ? "border-blue-200 bg-blue-50/40" : "border-slate-200 bg-slate-100 opacity-45"
+                      className={`rounded-3xl p-2.5 border-2 flex flex-col items-center gap-1.5 ${
+                        unlocked
+                          ? "border-pink-200 bg-gradient-to-b from-pink-50/70 to-sky-50/60"
+                          : "border-slate-200 bg-slate-100 opacity-50"
                       }`}
                     >
                       <MechaAvatar index={no} size={76} />
-                      <span className="text-xs font-bold text-slate-700">
-                        {unlocked ? `NO.${no}` : "未解鎖"}
+                      <span className="text-xs font-extrabold text-slate-700">
+                        {unlocked ? `⭐ NO.${no}` : "🔒 未解鎖"}
                       </span>
                     </div>
                   );
@@ -462,22 +565,22 @@
           )}
 
           {tab === "teacher" && (
-            <section className="bg-white rounded-3xl p-6 border border-slate-200 space-y-4">
+            <section className="bg-white/95 cute-card rounded-[2rem] p-6 border-2 border-slate-200 space-y-4">
               {!teacherUnlocked ? (
                 <div className="max-w-xs space-y-3">
-                  <h2 className="text-lg font-bold text-slate-800">老師後台驗證</h2>
+                  <h2 className="text-lg font-black text-slate-800">🔐 老師後台驗證</h2>
                   <input
                     type="password"
                     value={pinInput}
                     onChange={(e) => setPinInput(e.target.value)}
                     placeholder="輸入密碼"
-                    className="w-full px-4 py-2 rounded-xl border border-slate-300"
+                    className="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200"
                   />
                   <button
                     onClick={() => {
                       if (pinInput === TEACHER_PIN) setTeacherUnlocked(true);
                     }}
-                    className="px-4 py-2 rounded-xl bg-slate-800 text-white font-semibold"
+                    className="cute-btn px-4 py-2.5 rounded-2xl bg-slate-800 text-white font-bold"
                   >
                     解鎖後台
                   </button>
@@ -485,10 +588,10 @@
               ) : (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-bold text-slate-800">本機學生紀錄</h2>
+                    <h2 className="text-lg font-black text-slate-800">📊 本機學生紀錄</h2>
                     <button
                       onClick={exportCsv}
-                      className="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold text-sm"
+                      className="cute-btn px-4 py-2 rounded-2xl bg-emerald-500 text-white font-bold text-sm"
                     >
                       匯出 CSV
                     </button>
@@ -507,7 +610,7 @@
                       <tbody>
                         {Object.entries(store.students).map(([id, s]) => (
                           <tr key={id} className="border-b">
-                            <td className="py-2 pr-4 font-semibold">{id}</td>
+                            <td className="py-2 pr-4 font-bold">{id}</td>
                             <td className="py-2 pr-4">{s.points}</td>
                             <td className="py-2 pr-4">{s.correctCount}</td>
                             <td className="py-2 pr-4">{(s.mechas || []).length}</td>

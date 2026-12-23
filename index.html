@@ -73,6 +73,7 @@
       font-weight: 700;
       color: #475569;
       line-height: 1.02;
+      margin-right: 0.35em;
     }
     .bopomofo-light {
       position: absolute;
@@ -84,7 +85,7 @@
     }
     .bopomofo-tone {
       position: absolute;
-      right: -0.42em;
+      right: -0.48em;
       top: 50%;
       transform: translateY(-50%);
       font-size: 0.95em;
@@ -116,63 +117,114 @@
     ];
 
     const RAW_WORDS = [
-      // 動物 (6)
+      // 動物 (14)
       { id: "w1", en: "cat", zh: "貓", zhuyin: "ㄇㄠ", category: "動物" },
       { id: "w2", en: "dog", zh: "狗", zhuyin: "ㄍㄡˇ", category: "動物" },
       { id: "w3", en: "bird", zh: "鳥", zhuyin: "ㄋㄧㄠˇ", category: "動物" },
       { id: "w4", en: "fish", zh: "魚", zhuyin: "ㄩˊ", category: "動物" },
       { id: "w5", en: "duck", zh: "鴨子", zhuyin: "ㄧㄚ ˙ㄗ", category: "動物" },
       { id: "w6", en: "horse", zh: "馬", zhuyin: "ㄇㄚˇ", category: "動物" },
-      // 顏色 (6)
+      { id: "w61", en: "cow", zh: "乳牛", zhuyin: "ㄖㄨˇ ㄋㄧㄡˊ", category: "動物" },
+      { id: "w62", en: "pig", zh: "豬", zhuyin: "ㄓㄨ", category: "動物" },
+      { id: "w63", en: "sheep", zh: "綿羊", zhuyin: "ㄇㄧㄢˊ ㄧㄤˊ", category: "動物" },
+      { id: "w64", en: "frog", zh: "青蛙", zhuyin: "ㄑㄧㄥ ㄨㄚ", category: "動物" },
+      { id: "w65", en: "monkey", zh: "猴子", zhuyin: "ㄏㄡˊ ˙ㄗ", category: "動物" },
+      { id: "w66", en: "tiger", zh: "老虎", zhuyin: "ㄌㄠˇ ㄏㄨˇ", category: "動物" },
+      { id: "w67", en: "elephant", zh: "大象", zhuyin: "ㄉㄚˋ ㄒㄧㄤˋ", category: "動物" },
+      { id: "w68", en: "bear", zh: "熊", zhuyin: "ㄒㄩㄥˊ", category: "動物" },
+
+      // 顏色 (10)
       { id: "w7", en: "red", zh: "紅色", zhuyin: "ㄏㄨㄥˊ ㄙㄜˋ", category: "顏色" },
       { id: "w8", en: "blue", zh: "藍色", zhuyin: "ㄌㄢˊ ㄙㄜˋ", category: "顏色" },
       { id: "w9", en: "green", zh: "綠色", zhuyin: "ㄌㄩˋ ㄙㄜˋ", category: "顏色" },
       { id: "w10", en: "yellow", zh: "黃色", zhuyin: "ㄏㄨㄤˊ ㄙㄜˋ", category: "顏色" },
       { id: "w11", en: "black", zh: "黑色", zhuyin: "ㄏㄟ ㄙㄜˋ", category: "顏色" },
       { id: "w12", en: "white", zh: "白色", zhuyin: "ㄅㄞˊ ㄙㄜˋ", category: "顏色" },
-      // 食物 (6)
+      { id: "w69", en: "orange", zh: "橘色", zhuyin: "ㄐㄩˊ ㄙㄜˋ", category: "顏色" },
+      { id: "w70", en: "pink", zh: "粉紅色", zhuyin: "ㄈㄣˇ ㄏㄨㄥˊ ㄙㄜˋ", category: "顏色" },
+      { id: "w71", en: "purple", zh: "紫色", zhuyin: "ㄗˇ ㄙㄜˋ", category: "顏色" },
+      { id: "w72", en: "brown", zh: "棕色", zhuyin: "ㄗㄨㄥ ㄙㄜˋ", category: "顏色" },
+
+      // 食物 (14)
       { id: "w13", en: "apple", zh: "蘋果", zhuyin: "ㄆㄧㄥˊ ㄍㄨㄛˇ", category: "食物" },
       { id: "w14", en: "banana", zh: "香蕉", zhuyin: "ㄒㄧㄤ ㄐㄧㄠ", category: "食物" },
       { id: "w15", en: "bread", zh: "麵包", zhuyin: "ㄇㄧㄢˋ ㄅㄠ", category: "食物" },
       { id: "w16", en: "milk", zh: "牛奶", zhuyin: "ㄋㄧㄡˊ ㄋㄞˇ", category: "食物" },
       { id: "w17", en: "egg", zh: "蛋", zhuyin: "ㄉㄢˋ", category: "食物" },
       { id: "w18", en: "cake", zh: "蛋糕", zhuyin: "ㄉㄢˋ ㄍㄠ", category: "食物" },
-      // 家庭 (6)
+      { id: "w73", en: "rice", zh: "米飯", zhuyin: "ㄇㄧˇ ㄈㄢˋ", category: "食物" },
+      { id: "w74", en: "water", zh: "水", zhuyin: "ㄕㄨㄟˇ", category: "食物" },
+      { id: "w75", en: "juice", zh: "果汁", zhuyin: "ㄍㄨㄛˇ ㄓ", category: "食物" },
+      { id: "w76", en: "chicken", zh: "雞肉", zhuyin: "ㄐㄧ ㄖㄡˋ", category: "食物" },
+      { id: "w77", en: "ice cream", zh: "冰淇淋", zhuyin: "ㄅㄧㄥ ㄑㄧˊ ㄌㄧㄣˊ", category: "食物" },
+      { id: "w78", en: "mango", zh: "芒果", zhuyin: "ㄇㄤˊ ㄍㄨㄛˇ", category: "食物" },
+      { id: "w79", en: "pear", zh: "梨子", zhuyin: "ㄌㄧˊ ˙ㄗ", category: "食物" },
+      { id: "w80", en: "lemon", zh: "檸檬", zhuyin: "ㄋㄧㄥˊ ㄇㄥˊ", category: "食物" },
+
+      // 家庭 (10)
       { id: "w19", en: "mother", zh: "媽媽", zhuyin: "ㄇㄚ ˙ㄇㄚ", category: "家庭" },
       { id: "w20", en: "father", zh: "爸爸", zhuyin: "ㄅㄚˋ ˙ㄅㄚ", category: "家庭" },
       { id: "w21", en: "brother", zh: "兄弟", zhuyin: "ㄒㄩㄥ ㄉㄧˋ", category: "家庭" },
       { id: "w22", en: "sister", zh: "姊妹", zhuyin: "ㄗˇ ㄇㄟˋ", category: "家庭" },
       { id: "w23", en: "baby", zh: "寶寶", zhuyin: "ㄅㄠˇ ˙ㄅㄠ", category: "家庭" },
       { id: "w24", en: "family", zh: "家人", zhuyin: "ㄐㄧㄚ ㄖㄣˊ", category: "家庭" },
-      // 衣物 (6)
+      { id: "w81", en: "grandmother", zh: "奶奶", zhuyin: "ㄋㄞˇ ˙ㄋㄞ", category: "家庭" },
+      { id: "w82", en: "grandfather", zh: "爺爺", zhuyin: "ㄧㄝˊ ˙ㄧㄝ", category: "家庭" },
+      { id: "w83", en: "friend", zh: "朋友", zhuyin: "ㄆㄥˊ ㄧㄡˇ", category: "家庭" },
+      { id: "w84", en: "boy", zh: "男孩", zhuyin: "ㄋㄢˊ ㄏㄞˊ", category: "家庭" },
+
+      // 衣物 (10)
       { id: "w25", en: "hat", zh: "帽子", zhuyin: "ㄇㄠˋ ˙ㄗ", category: "衣物" },
       { id: "w26", en: "shoe", zh: "鞋子", zhuyin: "ㄒㄧㄝˊ ˙ㄗ", category: "衣物" },
       { id: "w27", en: "shirt", zh: "襯衫", zhuyin: "ㄔㄣˋ ㄕㄢ", category: "衣物" },
       { id: "w28", en: "skirt", zh: "裙子", zhuyin: "ㄑㄩㄣˊ ˙ㄗ", category: "衣物" },
       { id: "w29", en: "coat", zh: "外套", zhuyin: "ㄨㄞˋ ㄊㄠˋ", category: "衣物" },
       { id: "w30", en: "sock", zh: "襪子", zhuyin: "ㄨㄚˋ ˙ㄗ", category: "衣物" },
-      // 數字 (6)
+      { id: "w85", en: "trousers", zh: "長褲", zhuyin: "ㄔㄤˊ ㄎㄨˋ", category: "衣物" },
+      { id: "w86", en: "jeans", zh: "牛仔褲", zhuyin: "ㄋㄧㄡˊ ㄗㄞˇ ㄎㄨˋ", category: "衣物" },
+      { id: "w87", en: "dress", zh: "洋裝", zhuyin: "ㄧㄤˊ ㄓㄨㄤ", category: "衣物" },
+      { id: "w88", en: "glasses", zh: "眼鏡", zhuyin: "ㄧㄢˇ ㄐㄧㄥˋ", category: "衣物" },
+
+      // 數字 (11)
       { id: "w31", en: "one", zh: "一", zhuyin: "ㄧ", category: "數字" },
       { id: "w32", en: "two", zh: "二", zhuyin: "ㄦˋ", category: "數字" },
       { id: "w33", en: "three", zh: "三", zhuyin: "ㄙㄢ", category: "數字" },
       { id: "w34", en: "four", zh: "四", zhuyin: "ㄙˋ", category: "數字" },
       { id: "w35", en: "five", zh: "五", zhuyin: "ㄨˇ", category: "數字" },
       { id: "w36", en: "ten", zh: "十", zhuyin: "ㄕˊ", category: "數字" },
-      // 身體 (6)
+      { id: "w89", en: "six", zh: "六", zhuyin: "ㄌㄧㄡˋ", category: "數字" },
+      { id: "w90", en: "seven", zh: "七", zhuyin: "ㄑㄧ", category: "數字" },
+      { id: "w91", en: "eight", zh: "八", zhuyin: "ㄅㄚ", category: "數字" },
+      { id: "w92", en: "nine", zh: "九", zhuyin: "ㄐㄧㄡˇ", category: "數字" },
+      { id: "w93", en: "twenty", zh: "二十", zhuyin: "ㄦˋ ㄕˊ", category: "數字" },
+
+      // 身體 (10)
       { id: "w37", en: "head", zh: "頭", zhuyin: "ㄊㄡˊ", category: "身體" },
       { id: "w38", en: "eye", zh: "眼睛", zhuyin: "ㄧㄢˇ ㄐㄧㄥ", category: "身體" },
       { id: "w39", en: "ear", zh: "耳朵", zhuyin: "ㄦˇ ˙ㄉㄨㄛ", category: "身體" },
       { id: "w40", en: "nose", zh: "鼻子", zhuyin: "ㄅㄧˊ ˙ㄗ", category: "身體" },
       { id: "w41", en: "hand", zh: "手", zhuyin: "ㄕㄡˇ", category: "身體" },
       { id: "w42", en: "foot", zh: "腳", zhuyin: "ㄐㄧㄠˇ", category: "身體" },
-      // 學校 (6)
+      { id: "w94", en: "hair", zh: "頭髮", zhuyin: "ㄊㄡˊ ㄈㄚˇ", category: "身體" },
+      { id: "w95", en: "mouth", zh: "嘴巴", zhuyin: "ㄗㄨㄟˇ ㄅㄚ", category: "身體" },
+      { id: "w96", en: "arm", zh: "手臂", zhuyin: "ㄕㄡˇ ㄅㄧˋ", category: "身體" },
+      { id: "w97", en: "leg", zh: "腿", zhuyin: "ㄊㄨㄟˇ", category: "身體" },
+
+      // 學校 (12)
       { id: "w43", en: "book", zh: "書", zhuyin: "ㄕㄨ", category: "學校" },
       { id: "w44", en: "pen", zh: "筆", zhuyin: "ㄅㄧˇ", category: "學校" },
       { id: "w45", en: "bag", zh: "書包", zhuyin: "ㄕㄨ ㄅㄠ", category: "學校" },
       { id: "w46", en: "desk", zh: "書桌", zhuyin: "ㄕㄨ ㄓㄨㄛ", category: "學校" },
       { id: "w47", en: "ruler", zh: "尺", zhuyin: "ㄔˇ", category: "學校" },
       { id: "w48", en: "teacher", zh: "老師", zhuyin: "ㄌㄠˇ ㄕ", category: "學校" },
-      // 交通與自然 (12)
+      { id: "w98", en: "pencil", zh: "鉛筆", zhuyin: "ㄑㄧㄢ ㄅㄧˇ", category: "學校" },
+      { id: "w99", en: "eraser", zh: "橡皮擦", zhuyin: "ㄒㄧㄤˋ ㄆㄧˊ ㄘㄚ", category: "學校" },
+      { id: "w100", en: "chair", zh: "椅子", zhuyin: "ㄧˇ ˙ㄗ", category: "學校" },
+      { id: "w101", en: "board", zh: "黑板", zhuyin: "ㄏㄟ ㄅㄢˇ", category: "學校" },
+      { id: "w102", en: "paper", zh: "紙", zhuyin: "ㄓˇ", category: "學校" },
+      { id: "w103", en: "class", zh: "班級", zhuyin: "ㄅㄢ ㄐㄧˊ", category: "學校" },
+
+      // 交通與自然 (29)
       { id: "w49", en: "car", zh: "汽車", zhuyin: "ㄑㄧˋ ㄔㄜ", category: "交通與自然" },
       { id: "w50", en: "bus", zh: "公車", zhuyin: "ㄍㄨㄥ ㄔㄜ", category: "交通與自然" },
       { id: "w51", en: "train", zh: "火車", zhuyin: "ㄏㄨㄛˇ ㄔㄜ", category: "交通與自然" },
@@ -184,12 +236,31 @@
       { id: "w57", en: "star", zh: "星星", zhuyin: "ㄒㄧㄥ ㄒㄧㄥ", category: "交通與自然" },
       { id: "w58", en: "tree", zh: "樹", zhuyin: "ㄕㄨˋ", category: "交通與自然" },
       { id: "w59", en: "flower", zh: "花", zhuyin: "ㄏㄨㄚ", category: "交通與自然" },
-      { id: "w60", en: "rain", zh: "雨", zhuyin: "ㄩˇ", category: "交通與自然" }
+      { id: "w60", en: "rain", zh: "雨", zhuyin: "ㄩˇ", category: "交通與自然" },
+      { id: "w104", en: "helicopter", zh: "直升機", zhuyin: "ㄓˊ ㄕㄥ ㄐㄧ", category: "交通與自然" },
+      { id: "w105", en: "lorry", zh: "卡車", zhuyin: "ㄎㄚˇ ㄔㄜ", category: "交通與自然" },
+      { id: "w106", en: "ship", zh: "大船", zhuyin: "ㄉㄚˋ ㄔㄨㄢˊ", category: "交通與自然" },
+      { id: "w107", en: "cloud", zh: "雲", zhuyin: "ㄩㄣˊ", category: "交通與自然" },
+      { id: "w108", en: "sky", zh: "天空", zhuyin: "ㄊㄧㄢ ㄎㄨㄥ", category: "交通與自然" },
+      { id: "w109", en: "sea", zh: "大海", zhuyin: "ㄉㄚˋ ㄏㄞˇ", category: "交通與自然" },
+      { id: "w110", en: "beach", zh: "海灘", zhuyin: "ㄏㄞˇ ㄊㄢ", category: "交通與自然" },
+      { id: "w111", en: "sand", zh: "沙子", zhuyin: "ㄕㄚ ˙ㄗ", category: "交通與自然" },
+      { id: "w112", en: "shell", zh: "貝殼", zhuyin: "ㄅㄟˋ ㄎㄜˊ", category: "交通與自然" },
+      { id: "w113", en: "park", zh: "公園", zhuyin: "ㄍㄨㄥ ㄩㄢˊ", category: "交通與自然" },
+      { id: "w114", en: "garden", zh: "花園", zhuyin: "ㄏㄨㄚ ㄩㄢˊ", category: "交通與自然" },
+      { id: "w115", en: "plant", zh: "植物", zhuyin: "ㄓˊ ㄨˋ", category: "交通與自然" },
+      { id: "w116", en: "rainbow", zh: "彩虹", zhuyin: "ㄘㄞˇ ㄏㄨㄥˊ", category: "交通與自然" },
+      { id: "w117", en: "wind", zh: "風", zhuyin: "ㄈㄥ", category: "交通與自然" },
+      { id: "w118", en: "snow", zh: "雪", zhuyin: "ㄒㄩㄝˇ", category: "交通與自然" },
+      { id: "w119", en: "mountain", zh: "山", zhuyin: "ㄕㄢ", category: "交通與自然" },
+      { id: "w120", en: "river", zh: "河流", zhuyin: "ㄏㄜˊ ㄌㄧㄡˊ", category: "交通與自然" }
     ];
 
     const WORDS = Array.from(
       new Map(RAW_WORDS.map((item) => [item.en.trim().toLowerCase(), item])).values()
     );
+
+    const ALPHABET = "abcdefghijklmnopqrstuvwxyz".split("");
 
     function getPoolByCategory(category) {
       if (category === "全部") return WORDS;
@@ -197,7 +268,53 @@
       return filtered.length ? filtered : WORDS;
     }
 
-    // 預先快取美式英文語音，解決 iPad / Safari 報讀延遲
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function createFillInData(wordObj) {
+      const en = wordObj.en.toLowerCase();
+      const letterIndices = [];
+      for (let i = 0; i < en.length; i++) {
+        if (/[a-z]/.test(en[i])) letterIndices.push(i);
+      }
+      let blankIndices = [];
+      if (letterIndices.length <= 3) {
+        blankIndices = [letterIndices[Math.min(1, letterIndices.length - 1)]];
+      } else if (letterIndices.length <= 5) {
+        blankIndices = letterIndices.slice(1, letterIndices.length - 1);
+      } else {
+        const middle = letterIndices.slice(1, letterIndices.length - 1);
+        blankIndices = shuffleArray(middle).slice(0, 3).sort((a, b) => a - b);
+      }
+
+      const answerLetters = blankIndices.map((idx) => en[idx]);
+      const extraCount = Math.max(3, 6 - answerLetters.length);
+      const distractors = [];
+      const shuffledAlpha = shuffleArray(ALPHABET);
+      for (const ch of shuffledAlpha) {
+        if (distractors.length >= extraCount) break;
+        if (!answerLetters.includes(ch)) distractors.push(ch);
+      }
+      const bank = shuffleArray([...answerLetters, ...distractors]).map((ch, i) => ({
+        id: `${ch}-${i}-${Math.random().toString(36).slice(2, 6)}`,
+        ch,
+        used: false
+      }));
+
+      return {
+        blankIndices,
+        answerLetters,
+        filled: Array(blankIndices.length).fill(null),
+        bank
+      };
+    }
+
     let cachedEnVoice = null;
     function refreshVoiceCache() {
       if (!("speechSynthesis" in window)) return;
@@ -245,7 +362,7 @@
       return { chars: Array.from(s), light, tone };
     }
 
-    function ZhuyinWord({ zh, zhuyin }) {
+    function ZhuyinWord({ zh, zhuyin, sizeClass = "text-2xl" }) {
       const zhChars = Array.from(zh);
       const syllables = zhuyin.trim().split(/\s+/).map(parseSyllable);
 
@@ -255,7 +372,7 @@
             const syl = syllables[idx] || { chars: [], light: false, tone: "" };
             return (
               <span key={idx} className="bopomofo-cell">
-                <span className="text-2xl font-black text-slate-800">{ch}</span>
+                <span className={`${sizeClass} font-black text-slate-800`}>{ch}</span>
                 <span className="bopomofo-ruby" aria-hidden="true">
                   {syl.light && <span className="bopomofo-light">˙</span>}
                   {syl.chars.map((c, i) => (
@@ -392,6 +509,8 @@
       const [selectedCategory, setSelectedCategory] = useState("全部");
       const [autoSpeak, setAutoSpeak] = useState(true);
       const [question, setQuestion] = useState(null);
+      const [fillData, setFillData] = useState(null);
+      const [roundInfo, setRoundInfo] = useState({ round: 1, current: 1, total: WORDS.length });
       const [reviveQuestion, setReviveQuestion] = useState(null);
       const [feedback, setFeedback] = useState(null);
       const [reviveFeedback, setReviveFeedback] = useState(null);
@@ -401,6 +520,7 @@
       const timerRef = useRef(null);
       const catRef = useRef("全部");
       catRef.current = selectedCategory;
+      const bagRef = useRef({ category: "全部", round: 1, queue: [], total: WORDS.length });
 
       useEffect(() => {
         saveStore(store);
@@ -428,13 +548,7 @@
 
       const pointProgress = Math.min(100, (currentStudent.points % 10) * 10);
 
-      const buildQuestionFromPool = (targetPool, targetWord = null, avoidId = null) => {
-        let candidates = targetPool;
-        if (!targetWord && avoidId && targetPool.length > 1) {
-          candidates = targetPool.filter((w) => w.id !== avoidId);
-        }
-        const target =
-          targetWord || candidates[Math.floor(Math.random() * candidates.length)];
+      const buildQuestionFromTarget = (target) => {
         const sameCatDistractors = WORDS.filter(
           (w) => w.id !== target.id && w.category === target.category
         );
@@ -442,26 +556,65 @@
           (w) => w.id !== target.id && w.category !== target.category
         );
         const distractors = [
-          ...sameCatDistractors.sort(() => Math.random() - 0.5),
-          ...otherDistractors.sort(() => Math.random() - 0.5)
+          ...shuffleArray(sameCatDistractors),
+          ...shuffleArray(otherDistractors)
         ].slice(0, 3);
-        const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+        const options = shuffleArray([target, ...distractors]);
         return { target, options };
       };
 
-      // 直接切換分類並立刻出新題（不再被舊計時器覆蓋）
+      const drawFromBag = (catName, reset = false, forceRound = null) => {
+        const pool = getPoolByCategory(catName);
+        let bag = bagRef.current;
+
+        if (reset || bag.category !== catName) {
+          bag = {
+            category: catName,
+            round: forceRound || 1,
+            queue: shuffleArray(pool),
+            total: pool.length
+          };
+        } else if (bag.queue.length === 0) {
+          const nextRound = forceRound || (bag.round === 1 ? 2 : 1);
+          bag = {
+            category: catName,
+            round: nextRound,
+            queue: shuffleArray(pool),
+            total: pool.length
+          };
+        }
+
+        const target = bag.queue.shift();
+        const currentIndex = bag.total - bag.queue.length;
+        bagRef.current = bag;
+        setRoundInfo({ round: bag.round, current: currentIndex, total: bag.total });
+
+        if (bag.round === 2) {
+          setFillData(createFillInData(target));
+        } else {
+          setFillData(null);
+        }
+        return buildQuestionFromTarget(target);
+      };
+
       const handleCategoryChange = (catName) => {
         clearTimeout(timerRef.current);
         clearFocus();
         setSelectedCategory(catName);
         catRef.current = catName;
         setFeedback(null);
-        const nextPool = getPoolByCategory(catName);
-        const nextQ = buildQuestionFromPool(nextPool);
+        const nextQ = drawFromBag(catName, true, 1);
         setQuestion(nextQ);
-        if (autoSpeak && nextQ?.target?.en) {
-          speakText(nextQ.target.en);
-        }
+        if (autoSpeak && nextQ?.target?.en) speakText(nextQ.target.en);
+      };
+
+      const handleSwitchRound = (targetRound) => {
+        clearTimeout(timerRef.current);
+        clearFocus();
+        setFeedback(null);
+        const nextQ = drawFromBag(catRef.current, true, targetRound);
+        setQuestion(nextQ);
+        if (autoSpeak && nextQ?.target?.en) speakText(nextQ.target.en);
       };
 
       const switchTab = (nextTab) => {
@@ -469,8 +622,7 @@
         clearFocus();
         setTab(nextTab);
         if (nextTab === "quiz") {
-          const nextPool = getPoolByCategory(catRef.current);
-          const nextQ = buildQuestionFromPool(nextPool);
+          const nextQ = drawFromBag(catRef.current, false);
           setFeedback(null);
           setQuestion(nextQ);
           if (autoSpeak && nextQ?.target?.en) speakText(nextQ.target.en);
@@ -493,23 +645,19 @@
         const chosen =
           (specificEn && WORDS.find((w) => w.en === specificEn)) ||
           candidates[Math.floor(Math.random() * candidates.length)];
-        const nextQ = buildQuestionFromPool(candidates, chosen);
+        const nextQ = buildQuestionFromTarget(chosen);
         setReviveQuestion(nextQ);
         setReviveFeedback(null);
-        if (autoSpeak && nextQ?.target?.en) {
-          speakText(nextQ.target.en);
-        }
+        if (autoSpeak && nextQ?.target?.en) speakText(nextQ.target.en);
       };
 
       const startApp = () => {
         if (!seatId) return;
         refreshVoiceCache();
         setLoggedIn(true);
-        const firstQ = buildQuestionFromPool(getPoolByCategory("全部"));
+        const firstQ = drawFromBag("全部", true, 1);
         setQuestion(firstQ);
-        if (autoSpeak && firstQ?.target?.en) {
-          speakText(firstQ.target.en);
-        }
+        if (autoSpeak && firstQ?.target?.en) speakText(firstQ.target.en);
       };
 
       const updateStudent = (updater) => {
@@ -528,6 +676,16 @@
             }
           };
         });
+      };
+
+      const proceedToNextQuiz = () => {
+        clearTimeout(timerRef.current);
+        timerRef.current = setTimeout(() => {
+          const nextQ = drawFromBag(catRef.current, false);
+          setQuestion(nextQ);
+          setFeedback(null);
+          if (autoSpeak && nextQ?.target?.en) speakText(nextQ.target.en);
+        }, 1200);
       };
 
       const handleAnswer = (opt, isReviveMode = false, e = null) => {
@@ -571,20 +729,75 @@
           }));
         }
 
-        clearTimeout(timerRef.current);
-        timerRef.current = setTimeout(() => {
-          if (isReviveMode) {
-            makeReviveQuestion();
+        if (isReviveMode) {
+          clearTimeout(timerRef.current);
+          timerRef.current = setTimeout(() => makeReviveQuestion(), 1200);
+        } else {
+          proceedToNextQuiz();
+        }
+      };
+
+      const handlePickLetter = (bankItem, e) => {
+        if (e && e.currentTarget) e.currentTarget.blur();
+        clearFocus();
+        if (!fillData || feedback || bankItem.used) return;
+        const emptyPos = fillData.filled.findIndex((item) => item === null);
+        if (emptyPos === -1) return;
+
+        const nextFilled = [...fillData.filled];
+        nextFilled[emptyPos] = bankItem;
+        const nextBank = fillData.bank.map((b) =>
+          b.id === bankItem.id ? { ...b, used: true } : b
+        );
+        setFillData({ ...fillData, filled: nextFilled, bank: nextBank });
+
+        if (nextFilled.every((x) => x !== null)) {
+          const userWord = nextFilled.map((x) => x.ch).join("");
+          const targetWord = fillData.answerLetters.join("");
+          const isCorrect = userWord === targetWord;
+
+          if (isCorrect) {
+            playCheerSound("ok");
+            setFeedback({
+              ok: true,
+              text: `🎉 拼對了！${question.target.en} = ${question.target.zh}（+1 點）`
+            });
+            updateStudent((s) => ({
+              ...s,
+              points: s.points + 1,
+              correctCount: s.correctCount + 1
+            }));
           } else {
-            const currentPool = getPoolByCategory(catRef.current);
-            const nextQ = buildQuestionFromPool(currentPool, null, activeQ.target.id);
-            setQuestion(nextQ);
-            setFeedback(null);
-            if (autoSpeak && nextQ?.target?.en) {
-              speakText(nextQ.target.en);
-            }
+            playCheerSound("no");
+            setFeedback({
+              ok: false,
+              text: `💗 差一點！正確拼法是 ${question.target.en}（${question.target.zh}），已收進復活站`
+            });
+            updateStudent((s) => ({
+              ...s,
+              wrongWords: {
+                ...(s.wrongWords || {}),
+                [question.target.en]: (s.wrongWords?.[question.target.en] || 0) + 1
+              }
+            }));
           }
-        }, 1200);
+          if (autoSpeak && question?.target?.en) {
+            setTimeout(() => speakText(question.target.en), 220);
+          }
+          proceedToNextQuiz();
+        }
+      };
+
+      const handleRemoveFilled = (pos) => {
+        if (!fillData || feedback) return;
+        const item = fillData.filled[pos];
+        if (!item) return;
+        const nextFilled = [...fillData.filled];
+        nextFilled[pos] = null;
+        const nextBank = fillData.bank.map((b) =>
+          b.id === item.id ? { ...b, used: false } : b
+        );
+        setFillData({ ...fillData, filled: nextFilled, bank: nextBank });
       };
 
       const toggleAutoSpeak = () => {
@@ -641,7 +854,7 @@
                   🤖 迷你機甲學院・共 {WORDS.length} 詞零重複
                 </span>
                 <h1 className="text-3xl font-black text-slate-800">機甲單字扭蛋</h1>
-                <p className="text-slate-500 text-sm">YLE Starters ・ 標準直式注音 ・ 自動報讀發音</p>
+                <p className="text-slate-500 text-sm">第一輪全題庫認讀 ・ 第二輪單字填空拼寫</p>
               </div>
               <div className="text-left space-y-2">
                 <label className="text-sm font-bold text-slate-700">輸入座號或小名</label>
@@ -665,7 +878,6 @@
 
       return (
         <div className="max-w-4xl mx-auto p-4 md:p-6 space-y-5">
-          {/* 頂部狀態列 */}
           <header className="bg-white/95 cute-card rounded-[1.75rem] border-2 border-sky-100 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
@@ -749,7 +961,6 @@
             </div>
           </header>
 
-          {/* 抽卡彈窗 */}
           {pulledMecha && (
             <div className="pop-in bg-gradient-to-r from-amber-50 via-pink-50 to-sky-50 border-2 border-pink-300 rounded-[1.75rem] p-5 flex items-center justify-between gap-4 cute-card">
               <div className="flex items-center gap-4">
@@ -779,6 +990,10 @@
               <div className="bg-white/95 cute-card rounded-[1.5rem] p-3 border-2 border-amber-100 flex flex-wrap gap-2">
                 {CATEGORIES.map((cat) => {
                   const active = selectedCategory === cat.name;
+                  const count =
+                    cat.name === "全部"
+                      ? WORDS.length
+                      : WORDS.filter((w) => w.category === cat.name).length;
                   return (
                     <button
                       key={cat.name}
@@ -789,7 +1004,7 @@
                           : "bg-white text-slate-600 border-slate-200 hover:bg-amber-50"
                       }`}
                     >
-                      {cat.icon} {cat.name}
+                      {cat.icon} {cat.name} ({count})
                     </button>
                   );
                 })}
@@ -797,10 +1012,34 @@
 
               {question && (
                 <div className="bg-white/95 cute-card rounded-[2rem] border-2 border-pink-100 p-6 md:p-8 space-y-6">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-800 font-extrabold">
-                      🏷️ {question.target.category}
-                    </span>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 font-extrabold">
+                        🏷️ {question.target.category}
+                      </span>
+                      <div className="inline-flex rounded-full bg-slate-100 p-0.5 border border-slate-200">
+                        <button
+                          onClick={() => handleSwitchRound(1)}
+                          className={`px-3 py-1 rounded-full text-xs font-extrabold transition ${
+                            roundInfo.round === 1 ? "bg-sky-400 text-white" : "text-slate-600"
+                          }`}
+                        >
+                          第一輪・認讀
+                        </button>
+                        <button
+                          onClick={() => handleSwitchRound(2)}
+                          className={`px-3 py-1 rounded-full text-xs font-extrabold transition ${
+                            roundInfo.round === 2 ? "bg-violet-400 text-white" : "text-slate-600"
+                          }`}
+                        >
+                          第二輪・填空
+                        </button>
+                      </div>
+                      <span className="text-xs px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 font-bold">
+                        第 {roundInfo.current} / {roundInfo.total} 題
+                      </span>
+                    </div>
+
                     <button
                       onClick={toggleAutoSpeak}
                       className={`cute-btn px-4 py-2 rounded-2xl font-extrabold text-sm ${
@@ -813,30 +1052,108 @@
                     </button>
                   </div>
 
-                  <div
-                    onClick={() => autoSpeak && speakText(question.target.en)}
-                    className={`text-center py-5 rounded-[1.5rem] bg-gradient-to-b from-sky-50/80 to-pink-50/60 border border-dashed border-sky-200 ${
-                      autoSpeak ? "cursor-pointer" : ""
-                    }`}
-                    title={autoSpeak ? "點擊可再聽一次發音" : ""}
-                  >
-                    <div className="text-5xl md:text-6xl font-black tracking-wide text-slate-800">
-                      {question.target.en}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-                    {question.options.map((opt) => (
-                      <button
-                        key={`${question.target.id}-${opt.id}`}
-                        tabIndex={-1}
-                        onClick={(e) => handleAnswer(opt, false, e)}
-                        className="cute-btn bg-white hover:bg-pink-50/70 border-2 border-sky-100 hover:border-pink-300 rounded-3xl px-3 py-5 flex items-center justify-center"
+                  {roundInfo.round === 1 && (
+                    <>
+                      <div
+                        onClick={() => autoSpeak && speakText(question.target.en)}
+                        className={`text-center py-5 rounded-[1.5rem] bg-gradient-to-b from-sky-50/80 to-pink-50/60 border border-dashed border-sky-200 ${
+                          autoSpeak ? "cursor-pointer" : ""
+                        }`}
+                        title={autoSpeak ? "點擊可再聽一次發音" : ""}
                       >
-                        <ZhuyinWord zh={opt.zh} zhuyin={opt.zhuyin} />
-                      </button>
-                    ))}
-                  </div>
+                        <div className="text-5xl md:text-6xl font-black tracking-wide text-slate-800">
+                          {question.target.en}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+                        {question.options.map((opt) => (
+                          <button
+                            key={`${question.target.id}-${opt.id}`}
+                            tabIndex={-1}
+                            onClick={(e) => handleAnswer(opt, false, e)}
+                            className="cute-btn bg-white hover:bg-pink-50/70 border-2 border-sky-100 hover:border-pink-300 rounded-3xl px-3 py-5 flex items-center justify-center"
+                          >
+                            <ZhuyinWord zh={opt.zh} zhuyin={opt.zhuyin} />
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+
+                  {roundInfo.round === 2 && fillData && (
+                    <>
+                      <div
+                        onClick={() => autoSpeak && speakText(question.target.en)}
+                        className={`text-center py-6 px-4 rounded-[1.5rem] bg-gradient-to-b from-violet-50/90 to-pink-50/60 border border-dashed border-violet-200 space-y-5 ${
+                          autoSpeak ? "cursor-pointer" : ""
+                        }`}
+                      >
+                        <div className="flex justify-center">
+                          <ZhuyinWord zh={question.target.zh} zhuyin={question.target.zhuyin} sizeClass="text-3xl" />
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-center gap-2 md:gap-2.5">
+                          {Array.from(question.target.en.toLowerCase()).map((ch, idx) => {
+                            if (ch === " ") {
+                              return <span key={idx} className="w-5" />;
+                            }
+                            const blankPos = fillData.blankIndices.indexOf(idx);
+                            if (blankPos === -1) {
+                              return (
+                                <span
+                                  key={idx}
+                                  className="w-12 h-14 md:w-14 md:h-16 rounded-2xl bg-white border-2 border-slate-200 flex items-center justify-center text-3xl md:text-4xl font-black text-slate-800 shadow-sm"
+                                >
+                                  {ch}
+                                </span>
+                              );
+                            }
+                            const filledItem = fillData.filled[blankPos];
+                            return (
+                              <button
+                                key={idx}
+                                type="button"
+                                tabIndex={-1}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleRemoveFilled(blankPos);
+                                }}
+                                className={`w-12 h-14 md:w-14 md:h-16 rounded-2xl border-b-4 flex items-center justify-center text-3xl md:text-4xl font-black transition ${
+                                  filledItem
+                                    ? "bg-violet-100 border-violet-400 text-violet-800"
+                                    : "bg-amber-50 border-amber-400 text-amber-400"
+                                }`}
+                              >
+                                {filledItem ? filledItem.ch : "_"}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <p className="text-xs font-bold text-slate-500">
+                          點選下方字母把空格填滿（點已填的空格可退回）
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-center gap-3">
+                        {fillData.bank.map((item) => (
+                          <button
+                            key={item.id}
+                            tabIndex={-1}
+                            disabled={item.used || !!feedback}
+                            onClick={(e) => handlePickLetter(item, e)}
+                            className={`cute-btn w-14 h-14 md:w-16 md:h-16 rounded-2xl text-2xl md:text-3xl font-black border-2 transition ${
+                              item.used
+                                ? "bg-slate-100 border-slate-200 text-slate-300 shadow-none cursor-not-allowed"
+                                : "bg-white border-sky-200 text-slate-800 hover:bg-sky-50 hover:border-sky-400"
+                            }`}
+                          >
+                            {item.ch}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
 
                   {feedback && (
                     <div

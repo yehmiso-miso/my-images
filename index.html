@@ -61,10 +61,10 @@
   <div id="root"></div>
 
   <script type="text/babel">
-    const { useState, useEffect, useMemo } = React;
+    const { useState, useEffect, useMemo, useRef } = React;
 
     const TEACHER_PIN = "1234";
-    const STORAGE_KEY = "yle_mecha_gacha_v1";
+    const STORAGE_KEY = "yle_mecha_gacha_v2";
     const TOTAL_MECHAS = 24;
 
     const CATEGORIES = [
@@ -73,11 +73,15 @@
       { name: "顏色", icon: "🎨", activeClass: "bg-gradient-to-r from-pink-400 to-rose-400 text-white border-rose-500" },
       { name: "食物", icon: "🍓", activeClass: "bg-gradient-to-r from-emerald-400 to-teal-400 text-white border-teal-500" },
       { name: "家庭", icon: "🏡", activeClass: "bg-gradient-to-r from-violet-400 to-purple-400 text-white border-purple-500" },
-      { name: "衣物", icon: "🧢", activeClass: "bg-gradient-to-r from-cyan-400 to-blue-400 text-white border-blue-500" }
+      { name: "衣物", icon: "🧢", activeClass: "bg-gradient-to-r from-cyan-400 to-blue-400 text-white border-blue-500" },
+      { name: "數字", icon: "🔢", activeClass: "bg-gradient-to-r from-yellow-400 to-amber-500 text-white border-amber-600" },
+      { name: "身體", icon: "🫶", activeClass: "bg-gradient-to-r from-rose-400 to-fuchsia-400 text-white border-fuchsia-500" },
+      { name: "學校", icon: "🎒", activeClass: "bg-gradient-to-r from-indigo-400 to-sky-500 text-white border-sky-600" },
+      { name: "交通與自然", icon: "🌈", activeClass: "bg-gradient-to-r from-teal-400 to-emerald-500 text-white border-emerald-600" }
     ];
 
-    const WORDS = [
-      // 動物
+    const RAW_WORDS = [
+      // 動物 (6)
       { id: "w1", en: "cat", zh: "貓", zhuyin: "ㄇㄠ", category: "動物" },
       { id: "w2", en: "dog", zh: "狗", zhuyin: "ㄍㄡˇ", category: "動物" },
       { id: "w3", en: "bird", zh: "鳥", zhuyin: "ㄋㄧㄠˇ", category: "動物" },
@@ -85,7 +89,7 @@
       { id: "w5", en: "duck", zh: "鴨子", zhuyin: "ㄧㄚ ˙ㄗ", category: "動物" },
       { id: "w6", en: "horse", zh: "馬", zhuyin: "ㄇㄚˇ", category: "動物" },
 
-      // 顏色
+      // 顏色 (6)
       { id: "w7", en: "red", zh: "紅色", zhuyin: "ㄏㄨㄥˊ ㄙㄜˋ", category: "顏色" },
       { id: "w8", en: "blue", zh: "藍色", zhuyin: "ㄌㄢˊ ㄙㄜˋ", category: "顏色" },
       { id: "w9", en: "green", zh: "綠色", zhuyin: "ㄌㄩˋ ㄙㄜˋ", category: "顏色" },
@@ -93,7 +97,7 @@
       { id: "w11", en: "black", zh: "黑色", zhuyin: "ㄏㄟ ㄙㄜˋ", category: "顏色" },
       { id: "w12", en: "white", zh: "白色", zhuyin: "ㄅㄞˊ ㄙㄜˋ", category: "顏色" },
 
-      // 食物
+      // 食物 (6)
       { id: "w13", en: "apple", zh: "蘋果", zhuyin: "ㄆㄧㄥˊ ㄍㄨㄛˇ", category: "食物" },
       { id: "w14", en: "banana", zh: "香蕉", zhuyin: "ㄒㄧㄤ ㄐㄧㄠ", category: "食物" },
       { id: "w15", en: "bread", zh: "麵包", zhuyin: "ㄇㄧㄢˋ ㄅㄠ", category: "食物" },
@@ -101,7 +105,7 @@
       { id: "w17", en: "egg", zh: "蛋", zhuyin: "ㄉㄢˋ", category: "食物" },
       { id: "w18", en: "cake", zh: "蛋糕", zhuyin: "ㄉㄢˋ ㄍㄠ", category: "食物" },
 
-      // 家庭
+      // 家庭 (6)
       { id: "w19", en: "mother", zh: "媽媽", zhuyin: "ㄇㄚ ˙ㄇㄚ", category: "家庭" },
       { id: "w20", en: "father", zh: "爸爸", zhuyin: "ㄅㄚˋ ˙ㄅㄚ", category: "家庭" },
       { id: "w21", en: "brother", zh: "兄弟", zhuyin: "ㄒㄩㄥ ㄉㄧˋ", category: "家庭" },
@@ -109,530 +113,59 @@
       { id: "w23", en: "baby", zh: "寶寶", zhuyin: "ㄅㄠˇ ˙ㄅㄠ", category: "家庭" },
       { id: "w24", en: "family", zh: "家人", zhuyin: "ㄐㄧㄚ ㄖㄣˊ", category: "家庭" },
 
-      // 衣物
+      // 衣物 (6)
       { id: "w25", en: "hat", zh: "帽子", zhuyin: "ㄇㄠˋ ˙ㄗ", category: "衣物" },
       { id: "w26", en: "shoe", zh: "鞋子", zhuyin: "ㄒㄧㄝˊ ˙ㄗ", category: "衣物" },
       { id: "w27", en: "shirt", zh: "襯衫", zhuyin: "ㄔㄣˋ ㄕㄢ", category: "衣物" },
       { id: "w28", en: "skirt", zh: "裙子", zhuyin: "ㄑㄩㄣˊ ˙ㄗ", category: "衣物" },
       { id: "w29", en: "coat", zh: "外套", zhuyin: "ㄨㄞˋ ㄊㄠˋ", category: "衣物" },
-      { id: "w30", en: "sock", zh: "襪子", zhuyin: "ㄨㄚˋ ˙ㄗ", category: "衣物" }
+      { id: "w30", en: "sock", zh: "襪子", zhuyin: "ㄨㄚˋ ˙ㄗ", category: "衣物" },
+
+      // 數字 (6)
+      { id: "w31", en: "one", zh: "一", zhuyin: "ㄧ", category: "數字" },
+      { id: "w32", en: "two", zh: "二", zhuyin: "ㄦˋ", category: "數字" },
+      { id: "w33", en: "three", zh: "三", zhuyin: "ㄙㄢ", category: "數字" },
+      { id: "w34", en: "four", zh: "四", zhuyin: "ㄙˋ", category: "數字" },
+      { id: "w35", en: "five", zh: "五", zhuyin: "ㄨˇ", category: "數字" },
+      { id: "w36", en: "ten", zh: "十", zhuyin: "ㄕˊ", category: "數字" },
+
+      // 身體 (6)
+      { id: "w37", en: "head", zh: "頭", zhuyin: "ㄊㄡˊ", category: "身體" },
+      { id: "w38", en: "eye", zh: "眼睛", zhuyin: "ㄧㄢˇ ㄐㄧㄥ", category: "身體" },
+      { id: "w39", en: "ear", zh: "耳朵", zhuyin: "ㄦˇ ˙ㄉㄨㄛ", category: "身體" },
+      { id: "w40", en: "nose", zh: "鼻子", zhuyin: "ㄅㄧˊ ˙ㄗ", category: "身體" },
+      { id: "w41", en: "hand", zh: "手", zhuyin: "ㄕㄡˇ", category: "身體" },
+      { id: "w42", en: "foot", zh: "腳", zhuyin: "ㄐㄧㄠˇ", category: "身體" },
+
+      // 學校 (6)
+      { id: "w43", en: "book", zh: "書", zhuyin: "ㄕㄨ", category: "學校" },
+      { id: "w44", en: "pen", zh: "筆", zhuyin: "ㄅㄧˇ", category: "學校" },
+      { id: "w45", en: "bag", zh: "書包", zhuyin: "ㄕㄨ ㄅㄠ", category: "學校" },
+      { id: "w46", en: "desk", zh: "書桌", zhuyin: "ㄕㄨ ㄓㄨㄛ", category: "學校" },
+      { id: "w47", en: "ruler", zh: "尺", zhuyin: "ㄔˇ", category: "學校" },
+      { id: "w48", en: "teacher", zh: "老師", zhuyin: "ㄌㄠˇ ㄕ", category: "學校" },
+
+      // 交通與自然 (12)
+      { id: "w49", en: "car", zh: "汽車", zhuyin: "ㄑㄧˋ ㄔㄜ", category: "交通與自然" },
+      { id: "w50", en: "bus", zh: "公車", zhuyin: "ㄍㄨㄥ ㄔㄜ", category: "交通與自然" },
+      { id: "w51", en: "train", zh: "火車", zhuyin: "ㄏㄨㄛˇ ㄔㄜ", category: "交通與自然" },
+      { id: "w52", en: "boat", zh: "小船", zhuyin: "ㄒㄧㄠˇ ㄔㄨㄢˊ", category: "交通與自然" },
+      { id: "w53", en: "plane", zh: "飛機", zhuyin: "ㄈㄟ ㄐㄧ", category: "交通與自然" },
+      { id: "w54", en: "bike", zh: "腳踏車", zhuyin: "ㄐㄧㄠˇ ㄊㄚˋ ㄔㄜ", category: "交通與自然" },
+      { id: "w55", en: "sun", zh: "太陽", zhuyin: "ㄊㄞˋ ㄧㄤˊ", category: "交通與自然" },
+      { id: "w56", en: "moon", zh: "月亮", zhuyin: "ㄩㄝˋ ˙ㄌㄧㄤ", category: "交通與自然" },
+      { id: "w57", en: "star", zh: "星星", zhuyin: "ㄒㄧㄥ ㄒㄧㄥ", category: "交通與自然" },
+      { id: "w58", en: "tree", zh: "樹", zhuyin: "ㄕㄨˋ", category: "交通與自然" },
+      { id: "w59", en: "flower", zh: "花", zhuyin: "ㄏㄨㄚ", category: "交通與自然" },
+      { id: "w60", en: "rain", zh: "雨", zhuyin: "ㄩˇ", category: "交通與自然" }
     ];
+
+    // 嚴格去重（以英文小寫為準）
+    const WORDS = Array.from(
+      new Map(RAW_WORDS.map((item) => [item.en.trim().toLowerCase(), item])).values()
+    );
 
     function CuteBotBadge({ size = 56 }) {
       return (
-        <svg
-          width={size}
-          height={size}
-          viewBox="0 0 64 64"
-          className="float-slow shrink-0"
-          aria-hidden="true"
-        >
-          <line x1="32" y1="5" x2="32" y2="14" stroke="#6366f1" strokeWidth="3.5" strokeLinecap="round" />
-          <circle cx="32" cy="5" r="4.5" fill="#fb7185" />
-          <rect x="6" y="25" width="7" height="16" rx="3.5" fill="#38bdf8" />
-          <rect x="51" y="25" width="7" height="16" rx="3.5" fill="#38bdf8" />
-          <rect x="13" y="14" width="38" height="36" rx="14" fill="#ffffff" stroke="#818cf8" strokeWidth="3" />
-          <rect x="18" y="21" width="28" height="20" rx="9" fill="#eef2ff" />
-          <circle cx="25.5" cy="31" r="4" fill="#1e293b" />
-          <circle cx="24.2" cy="29.5" r="1.4" fill="#ffffff" />
-          <circle cx="38.5" cy="31" r="4" fill="#1e293b" />
-          <circle cx="37.2" cy="29.5" r="1.4" fill="#ffffff" />
-          <circle cx="21" cy="36" r="2.6" fill="#fda4af" opacity="0.85" />
-          <circle cx="43" cy="36" r="2.6" fill="#fda4af" opacity="0.85" />
-          <path d="M29 36 Q32 39.5 35 36" fill="none" stroke="#f43f5e" strokeWidth="2.5" strokeLinecap="round" />
-          <path d="M24 55 L32 60 L40 55 Z" fill="#fbbf24" />
-        </svg>
-      );
-    }
-
-    function speakText(text, lang = "en-US") {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = lang;
-      utter.rate = lang === "en-US" ? 0.9 : 1.0;
-      window.speechSynthesis.speak(utter);
-    }
-
-    function playTone(type) {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        if (type === "ok") {
-          osc.frequency.setValueAtTime(660, ctx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(1046, ctx.currentTime + 0.16);
-        } else {
-          osc.frequency.setValueAtTime(280, ctx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(170, ctx.currentTime + 0.18);
-        }
-        gain.gain.setValueAtTime(0.12, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.23);
-      } catch (_) {}
-    }
-
-    function MechaAvatar({ index, size = 84 }) {
-      const cols = 6;
-      const safeIdx = ((index - 1) % TOTAL_MECHAS + TOTAL_MECHAS) % TOTAL_MECHAS;
-      const col = safeIdx % cols;
-      const row = Math.floor(safeIdx / cols);
-      const posX = (col / (cols - 1)) * 100;
-      const posY = (row / 3) * 100;
-
-      return (
-        <div
-          className="mecha-sprite rounded-2xl border-2 border-pink-200 bg-white shadow-sm shrink-0"
-          style={{
-            width: `${size}px`,
-            height: `${size}px`,
-            backgroundPosition: `${posX}% ${posY}%`
-          }}
-          aria-label={`機甲戰士 ${index} 號`}
-        />
-      );
-    }
-
-    function loadStore() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (_) {}
-      return { students: {} };
-    }
-
-    function saveStore(data) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    }
-
-    function App() {
-      const [store, setStore] = useState(loadStore);
-      const [seatId, setSeatId] = useState("1號");
-      const [loggedIn, setLoggedIn] = useState(false);
-      const [tab, setTab] = useState("quiz"); // quiz | album | teacher
-      const [selectedCategory, setSelectedCategory] = useState("全部");
-      const [question, setQuestion] = useState(null);
-      const [feedback, setFeedback] = useState(null);
-      const [pulledMecha, setPulledMecha] = useState(null);
-      const [pinInput, setPinInput] = useState("");
-      const [teacherUnlocked, setTeacherUnlocked] = useState(false);
-
-      useEffect(() => {
-        saveStore(store);
-      }, [store]);
-
-      const pool = useMemo(() => {
-        if (selectedCategory === "全部") return WORDS;
-        const filtered = WORDS.filter((w) => w.category === selectedCategory);
-        return filtered.length >= 4 ? filtered : WORDS;
-      }, [selectedCategory]);
-
-      const currentStudent = store.students[seatId] || {
-        points: 0,
-        correctCount: 0,
-        wrongWords: {},
-        mechas: []
-      };
-
-      const pointProgress = Math.min(100, (currentStudent.points % 10) * 10);
-
-      const makeQuestion = (targetPool = pool) => {
-        const target = targetPool[Math.floor(Math.random() * targetPool.length)];
-        const distractors = WORDS.filter((w) => w.id !== target.id)
-          .sort(() => Math.random() - 0.5)
-          .slice(0, 3);
-        const options = [target, ...distractors].sort(() => Math.random() - 0.5);
-        setQuestion({ target, options });
-        setFeedback(null);
-      };
-
-      useEffect(() => {
-        if (loggedIn) makeQuestion(pool);
-      }, [selectedCategory, loggedIn]);
-
-      const updateStudent = (updater) => {
-        setStore((prev) => {
-          const prevStudent = prev.students[seatId] || {
-            points: 0,
-            correctCount: 0,
-            wrongWords: {},
-            mechas: []
-          };
-          return {
-            ...prev,
-            students: {
-              ...prev.students,
-              [seatId]: updater(prevStudent)
-            }
-          };
-        });
-      };
-
-      const handleAnswer = (opt) => {
-        if (!question || feedback) return;
-        const isCorrect = opt.id === question.target.id;
-        if (isCorrect) {
-          playTone("ok");
-          setFeedback({ ok: true, text: `🌟 太棒了！${question.target.en} = ${question.target.zh}（+1 點）` });
-          updateStudent((s) => ({
-            ...s,
-            points: s.points + 1,
-            correctCount: s.correctCount + 1
-          }));
-        } else {
-          playTone("no");
-          setFeedback({
-            ok: false,
-            text: `💗 差一點！正確是 ${question.target.en}（${question.target.zh}）`
-          });
-          updateStudent((s) => ({
-            ...s,
-            wrongWords: {
-              ...s.wrongWords,
-              [question.target.en]: (s.wrongWords[question.target.en] || 0) + 1
-            }
-          }));
-        }
-        setTimeout(() => makeQuestion(pool), 1200);
-      };
-
-      const handleGacha = () => {
-        if (currentStudent.points < 10) return;
-        const cardNo = Math.floor(Math.random() * TOTAL_MECHAS) + 1;
-        setPulledMecha(cardNo);
-        playTone("ok");
-        updateStudent((s) => ({
-          ...s,
-          points: s.points - 10,
-          mechas: s.mechas.includes(cardNo) ? s.mechas : [...s.mechas, cardNo]
-        }));
-      };
-
-      const exportCsv = () => {
-        const rows = [["座號", "目前點數", "累計答對", "已收集機甲數", "錯題紀錄"]];
-        Object.entries(store.students).forEach(([id, s]) => {
-          const wrongs = Object.entries(s.wrongWords || {})
-            .map(([word, cnt]) => `${word}(${cnt})`)
-            .join(" / ");
-          rows.push([id, s.points, s.correctCount, (s.mechas || []).length, wrongs]);
-        });
-        const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${v}"`).join(",")).join("\n");
-        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "yle_starters_report.csv";
-        a.click();
-        URL.revokeObjectURL(url);
-      };
-
-      if (!loggedIn) {
-        return (
-          <div className="max-w-md mx-auto pt-14 px-4">
-            <div className="bg-white/95 cute-card rounded-[2rem] p-8 border-2 border-pink-100 text-center space-y-5 pop-in">
-              <div className="flex justify-center">
-                <CuteBotBadge size={74} />
-              </div>
-              <div className="space-y-1">
-                <span className="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
-                  🤖 迷你機甲學院
-                </span>
-                <h1 className="text-3xl font-black text-slate-800">機甲單字扭蛋</h1>
-                <p className="text-slate-500 text-sm">YLE Starters ・ 直式注音 ・ 滿 10 點抽可愛機甲</p>
-              </div>
-              <div className="text-left space-y-2">
-                <label className="text-sm font-bold text-slate-700">輸入座號或小名</label>
-                <input
-                  value={seatId}
-                  onChange={(e) => setSeatId(e.target.value.trim())}
-                  placeholder="例如：1號、小恐龍"
-                  className="w-full px-4 py-3 rounded-2xl border-2 border-sky-200 bg-sky-50/40 text-lg focus:outline-none focus:border-pink-400"
-                />
-              </div>
-              <button
-                onClick={() => seatId && setLoggedIn(true)}
-                className="cute-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-400 via-rose-400 to-amber-400 text-white font-extrabold text-lg"
-              >
-                🚀 出發挑戰！
-              </button>
-            </div>
-          </div>
-        );
-      }
-
-      return (
-        <div className="max-w-4xl mx-auto p-4 md:p-6 space-y-5">
-          {/* 頂部狀態列 */}
-          <header className="bg-white/95 cute-card rounded-[1.75rem] border-2 border-sky-100 p-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <CuteBotBadge size={48} />
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-3 py-0.5 rounded-full bg-pink-100 text-pink-700 font-extrabold text-sm">
-                      💖 {seatId}
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 font-bold text-xs">
-                      ⭐ {currentStudent.points} 點
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700 font-bold text-xs">
-                      🛡️ 圖鑑 {currentStudent.mechas.length}/{TOTAL_MECHAS}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  onClick={handleGacha}
-                  disabled={currentStudent.points < 10}
-                  className={`cute-btn px-4 py-2 rounded-2xl font-extrabold text-sm ${
-                    currentStudent.points >= 10
-                      ? "bg-gradient-to-r from-amber-400 to-pink-400 text-white"
-                      : "bg-slate-100 text-slate-400 cursor-not-allowed shadow-none"
-                  }`}
-                >
-                  🎰 扭蛋抽卡
-                </button>
-                <button
-                  onClick={() => setTab("quiz")}
-                  className={`cute-btn px-3.5 py-2 rounded-2xl text-sm font-bold ${
-                    tab === "quiz"
-                      ? "bg-sky-400 text-white"
-                      : "bg-sky-50 text-sky-700 hover:bg-sky-100"
-                  }`}
-                >
-                  📝 測驗
-                </button>
-                <button
-                  onClick={() => setTab("album")}
-                  className={`cute-btn px-3.5 py-2 rounded-2xl text-sm font-bold ${
-                    tab === "album"
-                      ? "bg-violet-400 text-white"
-                      : "bg-violet-50 text-violet-700 hover:bg-violet-100"
-                  }`}
-                >
-                  🤖 圖鑑
-                </button>
-                <button
-                  onClick={() => setTab("teacher")}
-                  className={`cute-btn px-3.5 py-2 rounded-2xl text-sm font-bold ${
-                    tab === "teacher"
-                      ? "bg-slate-700 text-white"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                  }`}
-                >
-                  👩‍🏫 後台
-                </button>
-              </div>
-            </div>
-
-            {/* 扭蛋能量條 */}
-            <div className="flex items-center gap-3 text-xs font-bold text-slate-500">
-              <span className="shrink-0">扭蛋能量</span>
-              <div className="flex-1 h-3 rounded-full bg-amber-100 overflow-hidden border border-amber-200">
-                <div
-                  className="h-full bg-gradient-to-r from-amber-300 via-pink-400 to-rose-400 transition-all duration-300"
-                  style={{ width: `${currentStudent.points >= 10 ? 100 : pointProgress}%` }}
-                />
-              </div>
-              <span className="shrink-0 text-amber-700">
-                {currentStudent.points >= 10 ? "可抽卡！" : `${currentStudent.points % 10}/10`}
-              </span>
-            </div>
-          </header>
-
-          {/* 抽卡彈窗 */}
-          {pulledMecha && (
-            <div className="pop-in bg-gradient-to-r from-amber-50 via-pink-50 to-sky-50 border-2 border-pink-300 rounded-[1.75rem] p-5 flex items-center justify-between gap-4 cute-card">
-              <div className="flex items-center gap-4">
-                <MechaAvatar index={pulledMecha} size={92} />
-                <div>
-                  <div className="text-xs font-extrabold text-pink-500">🎉 叮咚！新夥伴報到</div>
-                  <div className="text-2xl font-black text-slate-800">NO.{pulledMecha} 號小機甲</div>
-                </div>
-              </div>
-              <button
-                onClick={() => setPulledMecha(null)}
-                className="cute-btn px-4 py-2.5 rounded-2xl bg-pink-400 text-white font-bold"
-              >
-                收進圖鑑 💕
-              </button>
-            </div>
-          )}
-
-          {tab === "quiz" && (
-            <section className="space-y-4">
-              {/* 單字類別分類篩選按鈕 */}
-              <div className="bg-white/95 cute-card rounded-[1.5rem] p-3 border-2 border-amber-100 flex flex-wrap gap-2">
-                {CATEGORIES.map((cat) => {
-                  const active = selectedCategory === cat.name;
-                  return (
-                    <button
-                      key={cat.name}
-                      onClick={() => setSelectedCategory(cat.name)}
-                      className={`cute-btn px-4 py-2 rounded-2xl text-sm font-extrabold border transition ${
-                        active
-                          ? cat.activeClass
-                          : "bg-white text-slate-600 border-slate-200 hover:bg-amber-50"
-                      }`}
-                    >
-                      {cat.icon} {cat.name}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {question && (
-                <div className="bg-white/95 cute-card rounded-[2rem] border-2 border-pink-100 p-6 md:p-8 space-y-6">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-800 font-extrabold">
-                      🏷️ {question.target.category}
-                    </span>
-                    <button
-                      onClick={() => speakText(question.target.en, "en-US")}
-                      className="cute-btn px-4 py-2 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-700 font-extrabold text-sm"
-                    >
-                      🔊 聽聽看
-                    </button>
-                  </div>
-
-                  <div className="text-center py-5 rounded-[1.5rem] bg-gradient-to-b from-sky-50/80 to-pink-50/60 border border-dashed border-sky-200">
-                    <div className="text-5xl md:text-6xl font-black tracking-wide text-slate-800">
-                      {question.target.en}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-                    {question.options.map((opt) => (
-                      <button
-                        key={opt.id}
-                        onClick={() => handleAnswer(opt)}
-                        className="cute-btn bg-white hover:bg-pink-50/70 border-2 border-sky-100 hover:border-pink-300 rounded-3xl p-4 flex items-center justify-center gap-3"
-                      >
-                        <div className="text-2xl font-black text-slate-800">{opt.zh}</div>
-                        <div className="zhuyin-vertical text-sm font-bold text-slate-500 border-l-2 border-dotted border-pink-200 pl-2">
-                          {opt.zhuyin}
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-
-                  {feedback && (
-                    <div
-                      className={`pop-in text-center py-3.5 px-4 rounded-2xl font-extrabold text-base ${
-                        feedback.ok
-                          ? "bg-emerald-100 text-emerald-800 border-2 border-emerald-200"
-                          : "bg-rose-100 text-rose-800 border-2 border-rose-200"
-                      }`}
-                    >
-                      {feedback.text}
-                    </div>
-                  )}
-                </div>
-              )}
-            </section>
-          )}
-
-          {tab === "album" && (
-            <section className="bg-white/95 cute-card rounded-[2rem] p-6 border-2 border-violet-100 space-y-4">
-              <h2 className="text-lg font-black text-slate-800">
-                🤖 機甲戰士圖鑑（{currentStudent.mechas.length} / {TOTAL_MECHAS}）
-              </h2>
-              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4">
-                {Array.from({ length: TOTAL_MECHAS }, (_, i) => i + 1).map((no) => {
-                  const unlocked = currentStudent.mechas.includes(no);
-                  return (
-                    <div
-                      key={no}
-                      className={`rounded-3xl p-2.5 border-2 flex flex-col items-center gap-1.5 ${
-                        unlocked
-                          ? "border-pink-200 bg-gradient-to-b from-pink-50/70 to-sky-50/60"
-                          : "border-slate-200 bg-slate-100 opacity-50"
-                      }`}
-                    >
-                      <MechaAvatar index={no} size={76} />
-                      <span className="text-xs font-extrabold text-slate-700">
-                        {unlocked ? `⭐ NO.${no}` : "🔒 未解鎖"}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          {tab === "teacher" && (
-            <section className="bg-white/95 cute-card rounded-[2rem] p-6 border-2 border-slate-200 space-y-4">
-              {!teacherUnlocked ? (
-                <div className="max-w-xs space-y-3">
-                  <h2 className="text-lg font-black text-slate-800">🔐 老師後台驗證</h2>
-                  <input
-                    type="password"
-                    value={pinInput}
-                    onChange={(e) => setPinInput(e.target.value)}
-                    placeholder="輸入密碼"
-                    className="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200"
-                  />
-                  <button
-                    onClick={() => {
-                      if (pinInput === TEACHER_PIN) setTeacherUnlocked(true);
-                    }}
-                    className="cute-btn px-4 py-2.5 rounded-2xl bg-slate-800 text-white font-bold"
-                  >
-                    解鎖後台
-                  </button>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-black text-slate-800">📊 本機學生紀錄</h2>
-                    <button
-                      onClick={exportCsv}
-                      className="cute-btn px-4 py-2 rounded-2xl bg-emerald-500 text-white font-bold text-sm"
-                    >
-                      匯出 CSV
-                    </button>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-sm text-left border-collapse">
-                      <thead>
-                        <tr className="border-b text-slate-500">
-                          <th className="py-2 pr-4">座號</th>
-                          <th className="py-2 pr-4">點數</th>
-                          <th className="py-2 pr-4">累計答對</th>
-                          <th className="py-2 pr-4">機甲數</th>
-                          <th className="py-2">錯題</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {Object.entries(store.students).map(([id, s]) => (
-                          <tr key={id} className="border-b">
-                            <td className="py-2 pr-4 font-bold">{id}</td>
-                            <td className="py-2 pr-4">{s.points}</td>
-                            <td className="py-2 pr-4">{s.correctCount}</td>
-                            <td className="py-2 pr-4">{(s.mechas || []).length}</td>
-                            <td className="py-2 text-slate-600">
-                              {Object.entries(s.wrongWords || {})
-                                .map(([w, c]) => `${w}(${c})`)
-                                .join("、") || "無"}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              )}
-            </section>
-          )}
-        </div>
-      );
-    }
-
-    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
-  </script>
-</body>
-</html>
+        <svg width={size} height={size} viewBox="0 0 64 64" className="float-slow shrink-0" aria-hidden="true">
+          <line x1="32" y1="5" x2="32" y2="14" stroke="#6366f1" strokeWidth="3

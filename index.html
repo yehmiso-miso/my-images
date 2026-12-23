@@ -28,7 +28,7 @@
     }
     .cute-btn {
       box-shadow: 0 4px 0 0 rgba(15, 23, 42, 0.12);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
       -webkit-tap-highlight-color: transparent;
     }
     .cute-btn:active:not(:disabled) {
@@ -52,7 +52,7 @@
       100% { transform: scale(1); opacity: 1; }
     }
     .pop-in {
-      animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     /* 國小課本標準直式注音排版 */
     .bopomofo-cell {
@@ -123,7 +123,6 @@
       { id: "w4", en: "fish", zh: "魚", zhuyin: "ㄩˊ", category: "動物" },
       { id: "w5", en: "duck", zh: "鴨子", zhuyin: "ㄧㄚ ˙ㄗ", category: "動物" },
       { id: "w6", en: "horse", zh: "馬", zhuyin: "ㄇㄚˇ", category: "動物" },
-
       // 顏色 (6)
       { id: "w7", en: "red", zh: "紅色", zhuyin: "ㄏㄨㄥˊ ㄙㄜˋ", category: "顏色" },
       { id: "w8", en: "blue", zh: "藍色", zhuyin: "ㄌㄢˊ ㄙㄜˋ", category: "顏色" },
@@ -131,7 +130,6 @@
       { id: "w10", en: "yellow", zh: "黃色", zhuyin: "ㄏㄨㄤˊ ㄙㄜˋ", category: "顏色" },
       { id: "w11", en: "black", zh: "黑色", zhuyin: "ㄏㄟ ㄙㄜˋ", category: "顏色" },
       { id: "w12", en: "white", zh: "白色", zhuyin: "ㄅㄞˊ ㄙㄜˋ", category: "顏色" },
-
       // 食物 (6)
       { id: "w13", en: "apple", zh: "蘋果", zhuyin: "ㄆㄧㄥˊ ㄍㄨㄛˇ", category: "食物" },
       { id: "w14", en: "banana", zh: "香蕉", zhuyin: "ㄒㄧㄤ ㄐㄧㄠ", category: "食物" },
@@ -139,7 +137,6 @@
       { id: "w16", en: "milk", zh: "牛奶", zhuyin: "ㄋㄧㄡˊ ㄋㄞˇ", category: "食物" },
       { id: "w17", en: "egg", zh: "蛋", zhuyin: "ㄉㄢˋ", category: "食物" },
       { id: "w18", en: "cake", zh: "蛋糕", zhuyin: "ㄉㄢˋ ㄍㄠ", category: "食物" },
-
       // 家庭 (6)
       { id: "w19", en: "mother", zh: "媽媽", zhuyin: "ㄇㄚ ˙ㄇㄚ", category: "家庭" },
       { id: "w20", en: "father", zh: "爸爸", zhuyin: "ㄅㄚˋ ˙ㄅㄚ", category: "家庭" },
@@ -147,7 +144,6 @@
       { id: "w22", en: "sister", zh: "姊妹", zhuyin: "ㄗˇ ㄇㄟˋ", category: "家庭" },
       { id: "w23", en: "baby", zh: "寶寶", zhuyin: "ㄅㄠˇ ˙ㄅㄠ", category: "家庭" },
       { id: "w24", en: "family", zh: "家人", zhuyin: "ㄐㄧㄚ ㄖㄣˊ", category: "家庭" },
-
       // 衣物 (6)
       { id: "w25", en: "hat", zh: "帽子", zhuyin: "ㄇㄠˋ ˙ㄗ", category: "衣物" },
       { id: "w26", en: "shoe", zh: "鞋子", zhuyin: "ㄒㄧㄝˊ ˙ㄗ", category: "衣物" },
@@ -155,7 +151,6 @@
       { id: "w28", en: "skirt", zh: "裙子", zhuyin: "ㄑㄩㄣˊ ˙ㄗ", category: "衣物" },
       { id: "w29", en: "coat", zh: "外套", zhuyin: "ㄨㄞˋ ㄊㄠˋ", category: "衣物" },
       { id: "w30", en: "sock", zh: "襪子", zhuyin: "ㄨㄚˋ ˙ㄗ", category: "衣物" },
-
       // 數字 (6)
       { id: "w31", en: "one", zh: "一", zhuyin: "ㄧ", category: "數字" },
       { id: "w32", en: "two", zh: "二", zhuyin: "ㄦˋ", category: "數字" },
@@ -163,7 +158,6 @@
       { id: "w34", en: "four", zh: "四", zhuyin: "ㄙˋ", category: "數字" },
       { id: "w35", en: "five", zh: "五", zhuyin: "ㄨˇ", category: "數字" },
       { id: "w36", en: "ten", zh: "十", zhuyin: "ㄕˊ", category: "數字" },
-
       // 身體 (6)
       { id: "w37", en: "head", zh: "頭", zhuyin: "ㄊㄡˊ", category: "身體" },
       { id: "w38", en: "eye", zh: "眼睛", zhuyin: "ㄧㄢˇ ㄐㄧㄥ", category: "身體" },
@@ -171,7 +165,6 @@
       { id: "w40", en: "nose", zh: "鼻子", zhuyin: "ㄅㄧˊ ˙ㄗ", category: "身體" },
       { id: "w41", en: "hand", zh: "手", zhuyin: "ㄕㄡˇ", category: "身體" },
       { id: "w42", en: "foot", zh: "腳", zhuyin: "ㄐㄧㄠˇ", category: "身體" },
-
       // 學校 (6)
       { id: "w43", en: "book", zh: "書", zhuyin: "ㄕㄨ", category: "學校" },
       { id: "w44", en: "pen", zh: "筆", zhuyin: "ㄅㄧˇ", category: "學校" },
@@ -179,7 +172,6 @@
       { id: "w46", en: "desk", zh: "書桌", zhuyin: "ㄕㄨ ㄓㄨㄛ", category: "學校" },
       { id: "w47", en: "ruler", zh: "尺", zhuyin: "ㄔˇ", category: "學校" },
       { id: "w48", en: "teacher", zh: "老師", zhuyin: "ㄌㄠˇ ㄕ", category: "學校" },
-
       // 交通與自然 (12)
       { id: "w49", en: "car", zh: "汽車", zhuyin: "ㄑㄧˋ ㄔㄜ", category: "交通與自然" },
       { id: "w50", en: "bus", zh: "公車", zhuyin: "ㄍㄨㄥ ㄔㄜ", category: "交通與自然" },
@@ -199,7 +191,44 @@
       new Map(RAW_WORDS.map((item) => [item.en.trim().toLowerCase(), item])).values()
     );
 
-    // 解析單字注音為「國小課本標準直式注音」
+    function getPoolByCategory(category) {
+      if (category === "全部") return WORDS;
+      const filtered = WORDS.filter((w) => w.category === category);
+      return filtered.length ? filtered : WORDS;
+    }
+
+    // 預先快取美式英文語音，解決 iPad / Safari 報讀延遲
+    let cachedEnVoice = null;
+    function refreshVoiceCache() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices.length) return;
+      cachedEnVoice =
+        voices.find((v) => v.lang === "en-US" && /Samantha|Alex|Google US English|Karen|Daniel/i.test(v.name)) ||
+        voices.find((v) => v.lang === "en-US") ||
+        voices.find((v) => v.lang && v.lang.startsWith("en")) ||
+        null;
+    }
+    if ("speechSynthesis" in window) {
+      refreshVoiceCache();
+      window.speechSynthesis.onvoiceschanged = refreshVoiceCache;
+    }
+
+    let speakTimer = null;
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      clearTimeout(speakTimer);
+      window.speechSynthesis.cancel();
+      speakTimer = setTimeout(() => {
+        if (!cachedEnVoice) refreshVoiceCache();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "en-US";
+        utter.rate = 0.9;
+        if (cachedEnVoice) utter.voice = cachedEnVoice;
+        window.speechSynthesis.speak(utter);
+      }, 50);
+    }
+
     function parseSyllable(raw) {
       let s = raw.trim();
       let light = false;
@@ -260,15 +289,6 @@
           <path d="M24 55 L32 60 L40 55 Z" fill="#fbbf24" />
         </svg>
       );
-    }
-
-    function speakText(text, lang = "en-US") {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = lang;
-      utter.rate = lang === "en-US" ? 0.88 : 1.0;
-      window.speechSynthesis.speak(utter);
     }
 
     function playNote(ctx, freq, start, duration, type = "triangle", volume = 0.16) {
@@ -379,28 +399,17 @@
       const [pinInput, setPinInput] = useState("");
       const [teacherUnlocked, setTeacherUnlocked] = useState(false);
       const timerRef = useRef(null);
+      const catRef = useRef("全部");
+      catRef.current = selectedCategory;
 
       useEffect(() => {
         saveStore(store);
       }, [store]);
 
-      useEffect(() => () => clearTimeout(timerRef.current), []);
-
-      // 換題時自動報讀英文
-      useEffect(() => {
-        if (!loggedIn || !autoSpeak) return;
-        if (tab === "quiz" && question && !feedback) {
-          speakText(question.target.en, "en-US");
-        } else if (tab === "revive" && reviveQuestion && !reviveFeedback) {
-          speakText(reviveQuestion.target.en, "en-US");
-        }
-      }, [question?.target?.id, reviveQuestion?.target?.id, tab, loggedIn, autoSpeak]);
-
-      const pool = useMemo(() => {
-        if (selectedCategory === "全部") return WORDS;
-        const filtered = WORDS.filter((w) => w.category === selectedCategory);
-        return filtered.length ? filtered : WORDS;
-      }, [selectedCategory]);
+      useEffect(() => () => {
+        clearTimeout(timerRef.current);
+        clearTimeout(speakTimer);
+      }, []);
 
       const currentStudent = store.students[seatId] || {
         points: 0,
@@ -419,9 +428,13 @@
 
       const pointProgress = Math.min(100, (currentStudent.points % 10) * 10);
 
-      const buildQuestionFromPool = (targetPool, targetWord = null) => {
+      const buildQuestionFromPool = (targetPool, targetWord = null, avoidId = null) => {
+        let candidates = targetPool;
+        if (!targetWord && avoidId && targetPool.length > 1) {
+          candidates = targetPool.filter((w) => w.id !== avoidId);
+        }
         const target =
-          targetWord || targetPool[Math.floor(Math.random() * targetPool.length)];
+          targetWord || candidates[Math.floor(Math.random() * candidates.length)];
         const sameCatDistractors = WORDS.filter(
           (w) => w.id !== target.id && w.category === target.category
         );
@@ -436,32 +449,68 @@
         return { target, options };
       };
 
-      const makeQuestion = (targetPool = pool) => {
+      // 直接切換分類並立刻出新題（不再被舊計時器覆蓋）
+      const handleCategoryChange = (catName) => {
+        clearTimeout(timerRef.current);
         clearFocus();
-        setQuestion(buildQuestionFromPool(targetPool));
+        setSelectedCategory(catName);
+        catRef.current = catName;
         setFeedback(null);
+        const nextPool = getPoolByCategory(catName);
+        const nextQ = buildQuestionFromPool(nextPool);
+        setQuestion(nextQ);
+        if (autoSpeak && nextQ?.target?.en) {
+          speakText(nextQ.target.en);
+        }
+      };
+
+      const switchTab = (nextTab) => {
+        clearTimeout(timerRef.current);
+        clearFocus();
+        setTab(nextTab);
+        if (nextTab === "quiz") {
+          const nextPool = getPoolByCategory(catRef.current);
+          const nextQ = buildQuestionFromPool(nextPool);
+          setFeedback(null);
+          setQuestion(nextQ);
+          if (autoSpeak && nextQ?.target?.en) speakText(nextQ.target.en);
+        } else if (nextTab === "revive") {
+          makeReviveQuestion();
+        }
       };
 
       const makeReviveQuestion = (specificEn = null) => {
+        clearTimeout(timerRef.current);
         clearFocus();
         const candidates = wrongEntries
           .map(([en]) => WORDS.find((w) => w.en === en))
           .filter(Boolean);
         if (!candidates.length) {
           setReviveQuestion(null);
+          setReviveFeedback(null);
           return;
         }
         const chosen =
           (specificEn && WORDS.find((w) => w.en === specificEn)) ||
           candidates[Math.floor(Math.random() * candidates.length)];
-        setReviveQuestion(buildQuestionFromPool(candidates, chosen));
+        const nextQ = buildQuestionFromPool(candidates, chosen);
+        setReviveQuestion(nextQ);
         setReviveFeedback(null);
+        if (autoSpeak && nextQ?.target?.en) {
+          speakText(nextQ.target.en);
+        }
       };
 
-      useEffect(() => {
-        if (loggedIn && tab === "quiz") makeQuestion(pool);
-        if (loggedIn && tab === "revive") makeReviveQuestion();
-      }, [selectedCategory, loggedIn, tab]);
+      const startApp = () => {
+        if (!seatId) return;
+        refreshVoiceCache();
+        setLoggedIn(true);
+        const firstQ = buildQuestionFromPool(getPoolByCategory("全部"));
+        setQuestion(firstQ);
+        if (autoSpeak && firstQ?.target?.en) {
+          speakText(firstQ.target.en);
+        }
+      };
 
       const updateStudent = (updater) => {
         setStore((prev) => {
@@ -524,15 +573,25 @@
 
         clearTimeout(timerRef.current);
         timerRef.current = setTimeout(() => {
-          if (isReviveMode) makeReviveQuestion();
-          else makeQuestion(pool);
-        }, 1350);
+          if (isReviveMode) {
+            makeReviveQuestion();
+          } else {
+            const currentPool = getPoolByCategory(catRef.current);
+            const nextQ = buildQuestionFromPool(currentPool, null, activeQ.target.id);
+            setQuestion(nextQ);
+            setFeedback(null);
+            if (autoSpeak && nextQ?.target?.en) {
+              speakText(nextQ.target.en);
+            }
+          }
+        }, 1200);
       };
 
       const toggleAutoSpeak = () => {
         setAutoSpeak((prev) => {
           const next = !prev;
           if (!next && "speechSynthesis" in window) {
+            clearTimeout(speakTimer);
             window.speechSynthesis.cancel();
           }
           return next;
@@ -594,7 +653,7 @@
                 />
               </div>
               <button
-                onClick={() => seatId && setLoggedIn(true)}
+                onClick={startApp}
                 className="cute-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-400 via-rose-400 to-amber-400 text-white font-extrabold text-lg"
               >
                 🚀 出發挑戰！
@@ -636,7 +695,7 @@
                   🎰 扭蛋抽卡
                 </button>
                 <button
-                  onClick={() => setTab("quiz")}
+                  onClick={() => switchTab("quiz")}
                   className={`cute-btn px-3.5 py-2 rounded-2xl text-sm font-bold ${
                     tab === "quiz" ? "bg-sky-400 text-white" : "bg-sky-50 text-sky-700 hover:bg-sky-100"
                   }`}
@@ -644,7 +703,7 @@
                   📝 測驗
                 </button>
                 <button
-                  onClick={() => setTab("revive")}
+                  onClick={() => switchTab("revive")}
                   className={`cute-btn px-3.5 py-2 rounded-2xl text-sm font-bold ${
                     tab === "revive"
                       ? "bg-rose-400 text-white"
@@ -654,7 +713,7 @@
                   👾 復活站 ({wrongEntries.length})
                 </button>
                 <button
-                  onClick={() => setTab("album")}
+                  onClick={() => switchTab("album")}
                   className={`cute-btn px-3.5 py-2 rounded-2xl text-sm font-bold ${
                     tab === "album"
                       ? "bg-violet-400 text-white"
@@ -664,7 +723,7 @@
                   🤖 圖鑑
                 </button>
                 <button
-                  onClick={() => setTab("teacher")}
+                  onClick={() => switchTab("teacher")}
                   className={`cute-btn px-3.5 py-2 rounded-2xl text-sm font-bold ${
                     tab === "teacher"
                       ? "bg-slate-700 text-white"
@@ -723,7 +782,7 @@
                   return (
                     <button
                       key={cat.name}
-                      onClick={() => setSelectedCategory(cat.name)}
+                      onClick={() => handleCategoryChange(cat.name)}
                       className={`cute-btn px-3.5 py-2 rounded-2xl text-sm font-extrabold border transition ${
                         active
                           ? cat.activeClass
@@ -755,7 +814,7 @@
                   </div>
 
                   <div
-                    onClick={() => autoSpeak && speakText(question.target.en, "en-US")}
+                    onClick={() => autoSpeak && speakText(question.target.en)}
                     className={`text-center py-5 rounded-[1.5rem] bg-gradient-to-b from-sky-50/80 to-pink-50/60 border border-dashed border-sky-200 ${
                       autoSpeak ? "cursor-pointer" : ""
                     }`}
@@ -848,7 +907,7 @@
                       </div>
 
                       <div
-                        onClick={() => autoSpeak && speakText(reviveQuestion.target.en, "en-US")}
+                        onClick={() => autoSpeak && speakText(reviveQuestion.target.en)}
                         className={`text-center py-4 rounded-3xl bg-rose-50/60 border border-dashed border-rose-200 ${
                           autoSpeak ? "cursor-pointer" : ""
                         }`}

@@ -18,12 +18,6 @@
         #fffdf9;
       min-height: 100vh;
     }
-    .zhuyin-vertical {
-      writing-mode: vertical-rl;
-      text-orientation: upright;
-      letter-spacing: 0.08em;
-      line-height: 1.25;
-    }
     .mecha-sprite {
       background-image: url("https://raw.githubusercontent.com/yehmiso-miso/my-images/main/e3055274-ff50-40bb-a592-deaf200fedff.png");
       background-size: 600% 400%;
@@ -35,10 +29,15 @@
     .cute-btn {
       box-shadow: 0 4px 0 0 rgba(15, 23, 42, 0.12);
       transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
     }
     .cute-btn:active:not(:disabled) {
       transform: translateY(3px);
       box-shadow: 0 1px 0 0 rgba(15, 23, 42, 0.12);
+    }
+    .cute-btn:focus,
+    .cute-btn:focus-visible {
+      outline: none;
     }
     @keyframes floatSlow {
       0%, 100% { transform: translateY(0px); }
@@ -54,6 +53,42 @@
     }
     .pop-in {
       animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    /* 國小課本標準直式注音排版 */
+    .bopomofo-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      line-height: 1;
+    }
+    .bopomofo-ruby {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 1.05em;
+      min-height: 2.35em;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: #475569;
+      line-height: 1.02;
+    }
+    .bopomofo-light {
+      position: absolute;
+      top: -0.45em;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.85em;
+      line-height: 1;
+    }
+    .bopomofo-tone {
+      position: absolute;
+      right: -0.42em;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.95em;
+      line-height: 1;
     }
   </style>
 </head>
@@ -160,10 +195,51 @@
       { id: "w60", en: "rain", zh: "雨", zhuyin: "ㄩˇ", category: "交通與自然" }
     ];
 
-    // 嚴格去重（以英文小寫為準）
     const WORDS = Array.from(
       new Map(RAW_WORDS.map((item) => [item.en.trim().toLowerCase(), item])).values()
     );
+
+    // 解析單字注音為「國小課本標準直式注音」
+    function parseSyllable(raw) {
+      let s = raw.trim();
+      let light = false;
+      let tone = "";
+      if (s.startsWith("˙")) {
+        light = true;
+        s = s.slice(1);
+      }
+      const match = s.match(/([ˊˇˋ])$/);
+      if (match) {
+        tone = match[1];
+        s = s.slice(0, -1);
+      }
+      return { chars: Array.from(s), light, tone };
+    }
+
+    function ZhuyinWord({ zh, zhuyin }) {
+      const zhChars = Array.from(zh);
+      const syllables = zhuyin.trim().split(/\s+/).map(parseSyllable);
+
+      return (
+        <span className="inline-flex items-center justify-center gap-2.5">
+          {zhChars.map((ch, idx) => {
+            const syl = syllables[idx] || { chars: [], light: false, tone: "" };
+            return (
+              <span key={idx} className="bopomofo-cell">
+                <span className="text-2xl font-black text-slate-800">{ch}</span>
+                <span className="bopomofo-ruby" aria-hidden="true">
+                  {syl.light && <span className="bopomofo-light">˙</span>}
+                  {syl.chars.map((c, i) => (
+                    <span key={i}>{c}</span>
+                  ))}
+                  {syl.tone && <span className="bopomofo-tone">{syl.tone}</span>}
+                </span>
+              </span>
+            );
+          })}
+        </span>
+      );
+    }
 
     function CuteBotBadge({ size = 56 }) {
       return (
@@ -191,7 +267,7 @@
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = lang;
-      utter.rate = lang === "en-US" ? 0.9 : 1.0;
+      utter.rate = lang === "en-US" ? 0.88 : 1.0;
       window.speechSynthesis.speak(utter);
     }
 
@@ -215,13 +291,11 @@
         const ctx = new AudioCtx();
         const now = ctx.currentTime;
         if (type === "ok") {
-          // 明亮激勵三連音 + 閃亮尾音
           playNote(ctx, 523.25, now, 0.12, "triangle", 0.18);
           playNote(ctx, 659.25, now + 0.1, 0.12, "triangle", 0.18);
           playNote(ctx, 783.99, now + 0.2, 0.14, "triangle", 0.2);
           playNote(ctx, 1046.5, now + 0.31, 0.34, "sine", 0.22);
         } else {
-          // 柔和但不刺耳的鼓勵雙音
           playNote(ctx, 392.0, now, 0.16, "sine", 0.14);
           playNote(ctx, 329.63, now + 0.16, 0.26, "sine", 0.14);
         }
@@ -234,7 +308,6 @@
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         const ctx = new AudioCtx();
         const now = ctx.currentTime;
-        // 英雄登場配樂：銅管號角 -> 上行能量和弦 -> 勝利落地
         const notes = [
           { f: 392.0, t: 0.0, d: 0.14, v: 0.16 },
           { f: 523.25, t: 0.13, d: 0.14, v: 0.17 },
@@ -250,6 +323,12 @@
         });
         setTimeout(() => ctx.close().catch(() => {}), 1900);
       } catch (_) {}
+    }
+
+    function clearFocus() {
+      if (document.activeElement && typeof document.activeElement.blur === "function") {
+        document.activeElement.blur();
+      }
     }
 
     function MechaAvatar({ index, size = 84 }) {
@@ -291,6 +370,7 @@
       const [loggedIn, setLoggedIn] = useState(false);
       const [tab, setTab] = useState("quiz"); // quiz | revive | album | teacher
       const [selectedCategory, setSelectedCategory] = useState("全部");
+      const [autoSpeak, setAutoSpeak] = useState(true);
       const [question, setQuestion] = useState(null);
       const [reviveQuestion, setReviveQuestion] = useState(null);
       const [feedback, setFeedback] = useState(null);
@@ -305,6 +385,16 @@
       }, [store]);
 
       useEffect(() => () => clearTimeout(timerRef.current), []);
+
+      // 換題時自動報讀英文
+      useEffect(() => {
+        if (!loggedIn || !autoSpeak) return;
+        if (tab === "quiz" && question && !feedback) {
+          speakText(question.target.en, "en-US");
+        } else if (tab === "revive" && reviveQuestion && !reviveFeedback) {
+          speakText(reviveQuestion.target.en, "en-US");
+        }
+      }, [question?.target?.id, reviveQuestion?.target?.id, tab, loggedIn, autoSpeak]);
 
       const pool = useMemo(() => {
         if (selectedCategory === "全部") return WORDS;
@@ -347,11 +437,13 @@
       };
 
       const makeQuestion = (targetPool = pool) => {
+        clearFocus();
         setQuestion(buildQuestionFromPool(targetPool));
         setFeedback(null);
       };
 
       const makeReviveQuestion = (specificEn = null) => {
+        clearFocus();
         const candidates = wrongEntries
           .map(([en]) => WORDS.find((w) => w.en === en))
           .filter(Boolean);
@@ -389,7 +481,9 @@
         });
       };
 
-      const handleAnswer = (opt, isReviveMode = false) => {
+      const handleAnswer = (opt, isReviveMode = false, e = null) => {
+        if (e && e.currentTarget) e.currentTarget.blur();
+        clearFocus();
         const activeQ = isReviveMode ? reviveQuestion : question;
         const activeFb = isReviveMode ? reviveFeedback : feedback;
         if (!activeQ || activeFb) return;
@@ -435,6 +529,16 @@
         }, 1350);
       };
 
+      const toggleAutoSpeak = () => {
+        setAutoSpeak((prev) => {
+          const next = !prev;
+          if (!next && "speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+          }
+          return next;
+        });
+      };
+
       const handleGacha = () => {
         if (currentStudent.points < 10) return;
         const cardNo = Math.floor(Math.random() * TOTAL_MECHAS) + 1;
@@ -478,7 +582,7 @@
                   🤖 迷你機甲學院・共 {WORDS.length} 詞零重複
                 </span>
                 <h1 className="text-3xl font-black text-slate-800">機甲單字扭蛋</h1>
-                <p className="text-slate-500 text-sm">YLE Starters ・ 直式注音 ・ 滿 10 點英雄登場抽卡</p>
+                <p className="text-slate-500 text-sm">YLE Starters ・ 標準直式注音 ・ 自動報讀發音</p>
               </div>
               <div className="text-left space-y-2">
                 <label className="text-sm font-bold text-slate-700">輸入座號或小名</label>
@@ -639,14 +743,24 @@
                       🏷️ {question.target.category}
                     </span>
                     <button
-                      onClick={() => speakText(question.target.en, "en-US")}
-                      className="cute-btn px-4 py-2 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-700 font-extrabold text-sm"
+                      onClick={toggleAutoSpeak}
+                      className={`cute-btn px-4 py-2 rounded-2xl font-extrabold text-sm ${
+                        autoSpeak
+                          ? "bg-sky-100 hover:bg-sky-200 text-sky-700"
+                          : "bg-slate-200 hover:bg-slate-300 text-slate-600"
+                      }`}
                     >
-                      🔊 聽聽看
+                      {autoSpeak ? "🔊 發音：開（點擊關閉）" : "🔇 發音：關（點擊開啟）"}
                     </button>
                   </div>
 
-                  <div className="text-center py-5 rounded-[1.5rem] bg-gradient-to-b from-sky-50/80 to-pink-50/60 border border-dashed border-sky-200">
+                  <div
+                    onClick={() => autoSpeak && speakText(question.target.en, "en-US")}
+                    className={`text-center py-5 rounded-[1.5rem] bg-gradient-to-b from-sky-50/80 to-pink-50/60 border border-dashed border-sky-200 ${
+                      autoSpeak ? "cursor-pointer" : ""
+                    }`}
+                    title={autoSpeak ? "點擊可再聽一次發音" : ""}
+                  >
                     <div className="text-5xl md:text-6xl font-black tracking-wide text-slate-800">
                       {question.target.en}
                     </div>
@@ -655,14 +769,12 @@
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
                     {question.options.map((opt) => (
                       <button
-                        key={opt.id}
-                        onClick={() => handleAnswer(opt, false)}
-                        className="cute-btn bg-white hover:bg-pink-50/70 border-2 border-sky-100 hover:border-pink-300 rounded-3xl p-4 flex items-center justify-center gap-3"
+                        key={`${question.target.id}-${opt.id}`}
+                        tabIndex={-1}
+                        onClick={(e) => handleAnswer(opt, false, e)}
+                        className="cute-btn bg-white hover:bg-pink-50/70 border-2 border-sky-100 hover:border-pink-300 rounded-3xl px-3 py-5 flex items-center justify-center"
                       >
-                        <div className="text-2xl font-black text-slate-800">{opt.zh}</div>
-                        <div className="zhuyin-vertical text-sm font-bold text-slate-500 border-l-2 border-dotted border-pink-200 pl-2">
-                          {opt.zhuyin}
-                        </div>
+                        <ZhuyinWord zh={opt.zh} zhuyin={opt.zhuyin} />
                       </button>
                     ))}
                   </div>
@@ -724,14 +836,23 @@
                           分類：{reviveQuestion.target.category}
                         </span>
                         <button
-                          onClick={() => speakText(reviveQuestion.target.en, "en-US")}
-                          className="cute-btn px-4 py-2 rounded-2xl bg-sky-100 text-sky-700 font-extrabold text-sm"
+                          onClick={toggleAutoSpeak}
+                          className={`cute-btn px-4 py-2 rounded-2xl font-extrabold text-sm ${
+                            autoSpeak
+                              ? "bg-sky-100 text-sky-700"
+                              : "bg-slate-200 text-slate-600"
+                          }`}
                         >
-                          🔊 聽聽看
+                          {autoSpeak ? "🔊 發音：開" : "🔇 發音：關"}
                         </button>
                       </div>
 
-                      <div className="text-center py-4 rounded-3xl bg-rose-50/60 border border-dashed border-rose-200">
+                      <div
+                        onClick={() => autoSpeak && speakText(reviveQuestion.target.en, "en-US")}
+                        className={`text-center py-4 rounded-3xl bg-rose-50/60 border border-dashed border-rose-200 ${
+                          autoSpeak ? "cursor-pointer" : ""
+                        }`}
+                      >
                         <div className="text-5xl font-black text-slate-800">
                           {reviveQuestion.target.en}
                         </div>
@@ -740,14 +861,12 @@
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
                         {reviveQuestion.options.map((opt) => (
                           <button
-                            key={opt.id}
-                            onClick={() => handleAnswer(opt, true)}
-                            className="cute-btn bg-white hover:bg-rose-50 border-2 border-rose-100 hover:border-rose-300 rounded-3xl p-4 flex items-center justify-center gap-3"
+                            key={`${reviveQuestion.target.id}-${opt.id}`}
+                            tabIndex={-1}
+                            onClick={(e) => handleAnswer(opt, true, e)}
+                            className="cute-btn bg-white hover:bg-rose-50 border-2 border-rose-100 hover:border-rose-300 rounded-3xl px-3 py-5 flex items-center justify-center"
                           >
-                            <div className="text-2xl font-black text-slate-800">{opt.zh}</div>
-                            <div className="zhuyin-vertical text-sm font-bold text-slate-500 border-l-2 border-dotted border-rose-200 pl-2">
-                              {opt.zhuyin}
-                            </div>
+                            <ZhuyinWord zh={opt.zh} zhuyin={opt.zhuyin} />
                           </button>
                         ))}
                       </div>
